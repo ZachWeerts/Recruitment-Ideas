@@ -72,6 +72,7 @@ main{padding:24px 0 60px}
 .cmform{display:flex;gap:6px}.cmform input{flex:1;padding:8px 10px}
 .empty{padding:40px 20px;text-align:center;color:var(--mute);border:2px dashed var(--line);border-radius:14px}
 .status{font-size:14px;color:var(--mute);min-height:20px}
+#gate{position:fixed;inset:0;background:rgba(10,40,28,.92);display:grid;place-items:center;padding:20px;z-index:10}#gate[hidden]{display:none}#gate form{background:var(--card);color:var(--ink);border-radius:14px;padding:24px;width:min(420px,100%)}#gate h2{margin:0 0 6px}#gate p{margin:0 0 6px;color:var(--mute)}
 dialog{border:0;border-radius:14px;padding:20px;width:min(560px,92vw);background:var(--card);color:var(--ink)}
 dialog::backdrop{background:rgba(0,0,0,.45)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -111,6 +112,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
  <div class="status" id="status">Loading ideas…</div>
  <div class="grid" id="grid"></div>
 </main>
+<div id="gate" hidden><form id="gateForm" autocomplete="off"><h2>Team passcode</h2><p>Enter the code Zach shared with the recruiting team.</p><label class="l" for="code">Passcode</label><input type="text" id="code" autocapitalize="off" spellcheck="false" required><div class="row"><button class="btn">Open the board</button><span class="note" id="gateNote"></span></div></form></div>
 <dialog id="edit">
  <form method="dialog" id="editForm">
   <h2 style="margin:0 0 6px">Edit idea</h2>
@@ -143,6 +145,7 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const myName=()=>($("myName").value.trim()||"Someone").slice(0,40);
 const topic=id=>TOPICS.find(t=>t.id===id)||TOPICS[TOPICS.length-1];
+let code="",D=p=>db.doc("boards/"+code+"/"+p),C=n=>db.collection("boards/"+code+"/"+n);
 let db=null,me=null,isOwner=false,canWrite=true;
 let ideas=[],votes=[],comments=[],names={};
 let pickTopic="other",fStatus="all",fTopic="all";
@@ -204,26 +207,27 @@ $("grid").addEventListener("click",async e=>{
  const id=b.closest(".card").dataset.id,act=b.dataset.act;
  if(act==="more"){expanded.has(id)?expanded.delete(id):expanded.add(id);render()}
  if(act==="cm"){open.has(id)?open.delete(id):open.add(id);render();if(open.has(id))$("grid").querySelector(`.card[data-id="${CSS.escape(id)}"] .cmin`)?.focus()}
- if(act==="vote"&&db&&me){const ref=db.doc("votes/"+id+"__"+me);const has=votes.some(x=>x.idea===id&&x.by===me);
+ if(act==="vote"&&db&&me){const ref=D("votes/"+id+"__"+me);const has=votes.some(x=>x.idea===id&&x.by===me);
   b.disabled=true;try{has?await ref.delete():await ref.set({idea:id,by:me,at:Date.now()})}catch(err){fail(err)}b.disabled=false}
  if(act==="edit"){const i=ideas.find(x=>x.id===id);if(!i)return;$("eTitle").value=i.title;$("eDetails").value=i.details||"";$("eTopic").value=topic(i.topic).id;$("edit").dataset.id=id;$("edit").showModal()}
- if(act==="delcm"&&db){try{await db.doc("comments/"+b.dataset.c).delete()}catch(err){fail(err)}}
+ if(act==="delcm"&&db){try{await D("comments/"+b.dataset.c).delete()}catch(err){fail(err)}}
 });
 $("grid").addEventListener("change",async e=>{if(e.target.dataset.act!=="status"||!db)return;const id=e.target.closest(".card").dataset.id;
- try{await db.doc("ideas/"+id).update({status:e.target.value})}catch(err){fail(err)}});
+ try{await D("ideas/"+id).update({status:e.target.value})}catch(err){fail(err)}});
 $("grid").addEventListener("submit",async e=>{e.preventDefault();if(!db)return;const f=e.target,id=f.closest(".card").dataset.id,inp=f.querySelector("input"),text=inp.value.trim();if(!text)return;
- inp.disabled=true;try{await db.collection("comments").add({idea:id,text,by:me,byName:myName(),at:Date.now()});inp.value=""}catch(err){fail(err)}inp.disabled=false;inp.focus()});
+ inp.disabled=true;try{await C("comments").add({idea:id,text,by:me,byName:myName(),at:Date.now()});inp.value=""}catch(err){fail(err)}inp.disabled=false;inp.focus()});
 
 $("editForm").addEventListener("submit",async e=>{const d=$("edit"),id=d.dataset.id;if(e.submitter?.value!=="save"||!db)return;
  const title=$("eTitle").value.trim();if(!title){e.preventDefault();return}
- try{await db.doc("ideas/"+id).update({title,details:$("eDetails").value.trim(),topic:$("eTopic").value})}catch(err){fail(err)}});
+ try{await D("ideas/"+id).update({title,details:$("eDetails").value.trim(),topic:$("eTopic").value})}catch(err){fail(err)}});
 $("eDel").onclick=async()=>{const d=$("edit"),id=d.dataset.id;
  if($("eDel").dataset.sure!=="1"){$("eDel").dataset.sure="1";$("eDel").textContent="Tap again to delete";return}
  $("eDel").dataset.sure="";$("eDel").textContent="Delete idea";d.close();
- try{await db.doc("ideas/"+id).delete();for(const x of votes.filter(v=>v.idea===id))await db.doc("votes/"+x.id).delete();for(const x of comments.filter(c=>c.idea===id))await db.doc("comments/"+x.id).delete()}catch(err){fail(err)}};
+ try{await D("ideas/"+id).delete();for(const x of votes.filter(v=>v.idea===id))await D("votes/"+x.id).delete();for(const x of comments.filter(c=>c.idea===id))await D("comments/"+x.id).delete()}catch(err){fail(err)}};
 $("edit").addEventListener("close",()=>{$("eDel").dataset.sure="";$("eDel").textContent="Delete idea"});
 
-function fail(err){if(err?.code==="invalid_argument"&&canWrite){canWrite=false;render();say("You can view this board but not add to it. Ask Zach for help.")}
+function fail(err){if(err?.code==="permission-denied"){lock("That passcode didn't work. Try again.");return}
+ if(err?.code==="invalid_argument"&&canWrite){canWrite=false;render();say("You can view this board but not add to it. Ask Zach for help.")}
  else if(err?.code==="quota_exceeded")say("The board is full. Ask Zach to clear out some wrapped-up ideas.");
  else say("That didn't save. Check your connection and try again.")}
 
@@ -231,24 +235,34 @@ $("addForm").addEventListener("submit",async e=>{e.preventDefault();
  const title=$("title").value.trim();if(!title)return;
  if(!db){$("addNote").textContent="Still connecting, try again in a moment.";return}
  $("addBtn").disabled=true;$("addNote").textContent="Parking…";
- try{await db.collection("ideas").add({title,details:$("details").value.trim(),topic:pickTopic,status:"parked",by:me,byName:myName(),at:Date.now()});
+ try{await C("ideas").add({title,details:$("details").value.trim(),topic:pickTopic,status:"parked",by:me,byName:myName(),at:Date.now()});
   try{localStorage.setItem("pl-name",$("myName").value.trim())}catch{}$("title").value="";$("details").value="";pickTopic="other";drawPick();$("addNote").textContent="Parked. Thanks!";setTimeout(()=>$("addNote").textContent="",3000)}
  catch(err){$("addNote").textContent="";fail(err)}
  $("addBtn").disabled=false});
 
+let unsubs=[];
 (async()=>{
  const timer=setTimeout(()=>say("Can't reach the board yet. It will appear as soon as it connects."),10000);
  if(!FIREBASE_CONFIG.projectId||!window.firebase){clearTimeout(timer);say("This board isn't connected to its database yet.");$("addBtn").disabled=true;return}
  firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore();
  try{me=localStorage.getItem("pl-id");if(!me){me="u"+crypto.randomUUID().replace(/-/g,"");localStorage.setItem("pl-id",me)}$("myName").value=localStorage.getItem("pl-name")||""}catch{me="u"+Math.random().toString(36).slice(2)}
  isOwner=location.hash==="#admin";
+ clearTimeout(timer);
+ try{code=localStorage.getItem("pl-code")||""}catch{}
+ if(code)start();else lock("");
+})();
+function lock(msg){unsubs.forEach(u=>u());unsubs=[];code="";try{localStorage.removeItem("pl-code")}catch{}ideas=[];votes=[];comments=[];render();say("");$("gateNote").textContent=msg;$("gate").hidden=false;$("code").focus()}
+$("gateForm").addEventListener("submit",e=>{e.preventDefault();const c=$("code").value.trim().toLowerCase().replace(/[^a-z0-9-]/g,"");if(!c)return;code=c;try{localStorage.setItem("pl-code",c)}catch{}$("gate").hidden=true;start()});
+function start(){
+ say("Loading ideas…");
+ const timer=setTimeout(()=>say("Can't reach the board yet. It will appear as soon as it connects."),10000);
  const map=s=>s.docs.map(d=>({id:d.id,...d.data()}));
  const ready=s=>{if(!s.metadata.fromCache){clearTimeout(timer);say("")}};
- const err=e=>{clearTimeout(timer);say("The board couldn't load. Try refreshing later.")};
- db.collection("ideas").onSnapshot({includeMetadataChanges:true},s=>{ideas=map(s);ready(s);render()},err);
- db.collection("votes").onSnapshot(s=>{votes=map(s);render()},err);
- db.collection("comments").onSnapshot(s=>{comments=map(s);render()},err);
-})();
+ const err=e=>{clearTimeout(timer);if(e?.code==="permission-denied")lock("That passcode didn't work. Try again.");else say("The board couldn't load. Try refreshing later.")};
+ unsubs=[C("ideas").onSnapshot({includeMetadataChanges:true},s=>{ideas=map(s);ready(s);render()},err),
+ C("votes").onSnapshot(s=>{votes=map(s);render()},err),
+ C("comments").onSnapshot(s=>{comments=map(s);render()},err)];
+}
 }
 </script>
 </body>
