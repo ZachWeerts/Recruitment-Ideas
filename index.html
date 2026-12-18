@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recruiting idea parking lot</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f7f4,#101613);--card:light-dark(#fff,#18211c);--ink:light-dark(#14201a,#e9efe9);--mute:light-dark(#5b6a61,#9fb0a5);
+--line:light-dark(#dfe5df,#2a3830);--green:#0a5c3c;--green2:light-dark(#e3f1e9,#1d3a2b);--acc:#ff5a36;--acc2:light-dark(#fff0ec,#3a1d16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--green);color:#fff;padding:28px 0 32px;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;inset:auto 0 0 0;height:10px;background:repeating-linear-gradient(90deg,#fff 0 46px,transparent 46px 92px);opacity:.25}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:32px;align-items:start}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 12px;font-weight:800;letter-spacing:-.01em}
+.lede{margin:0 0 16px;max-width:42ch;color:#d9eee2}
+.stats{display:flex;gap:22px;flex-wrap:wrap}
+.stats b{display:block;font-size:30px;line-height:1.1}
+.stats span{color:#cfe6d9;font-size:14px}
+form.add{background:#fff;color:#14201a;border-radius:14px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+:root[data-theme=dark] form.add{background:#18211c;color:#e9efe9}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) form.add{background:#18211c;color:#e9efe9}}
+form.add h2{margin:0 0 10px;font-size:20px}
+label.l{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+input[type=text],textarea,select{width:100%;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
+textarea{resize:vertical;min-height:72px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 13px;min-height:40px;cursor:pointer;font-size:14px}
+.chip[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:12px 20px;min-height:44px;font-weight:700;cursor:pointer}
+.btn:disabled{opacity:.55;cursor:default}
+.ghost{background:transparent;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;min-height:40px;cursor:pointer}
+.note{font-size:14px;color:var(--mute)}
+main{padding:24px 0 60px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;background:var(--green2);padding:4px;border-radius:12px}
+.tab{border:0;background:transparent;border-radius:9px;padding:8px 14px;min-height:40px;cursor:pointer;font-weight:600}
+.tab[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tab small{color:var(--mute);font-weight:500;margin-left:4px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools input{width:220px}.tools select{width:auto}
+#topicFilter{margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px 16px 12px;display:flex;flex-direction:column;gap:8px;position:relative}
+.card::before{content:"";position:absolute;left:-1.5px;top:18px;bottom:18px;width:4px;border-radius:0 4px 4px 0;background:var(--c,var(--green))}
+.meta{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute);flex-wrap:wrap}
+.tag{font-weight:700;color:var(--c,var(--green))}
+.card h3{margin:0;font-size:19px;line-height:1.25}
+.card p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.more{border:0;background:none;color:var(--green);padding:0;cursor:pointer;font-weight:600;text-align:left;font-size:14px}
+:root[data-theme=dark] .more{color:#7fd1a6}
+.foot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px;margin-top:auto}
+.vote{display:inline-flex;gap:6px;align-items:center;border:1.5px solid var(--line);background:transparent;border-radius:999px;padding:6px 12px;min-height:40px;cursor:pointer;font-weight:700}
+.vote[aria-pressed=true]{background:var(--acc2);border-color:var(--acc);color:var(--acc)}
+.wigs{background:var(--acc);color:#fff;font-size:13px;font-weight:700;border-radius:999px;padding:4px 10px}
+.foot select{width:auto;padding:6px 8px;font-size:14px;min-height:40px}
+.foot .sp{flex:1}
+.cmts{display:none;border-top:1px dashed var(--line);padding-top:8px}
+.card.open .cmts{display:block}
+.cm{font-size:14px;margin:0 0 8px}.cm b{font-weight:600}.cm span{color:var(--mute);font-size:12px;margin-left:6px}
+.cmform{display:flex;gap:6px}.cmform input{flex:1;padding:8px 10px}
+.empty{padding:40px 20px;text-align:center;color:var(--mute);border:2px dashed var(--line);border-radius:14px}
+.status{font-size:14px;color:var(--mute);min-height:20px}
+dialog{border:0;border-radius:14px;padding:20px;width:min(560px,92vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap top">
+  <div>
+   <h1>Recruiting idea parking lot</h1>
+   <p class="lede">Had an idea on the road this week? Park it here, and give a thumbs up to the ideas you like. <strong>Any idea with 2 or more thumbs up gets discussed at our next WIGs meeting.</strong></p>
+   <div class="stats" id="stats"><div><b>–</b><span>ideas parked</span></div></div>
+  </div>
+  <form class="add" id="addForm" autocomplete="off">
+   <h2>Park an idea</h2>
+   <label class="l" for="title">The idea, in a sentence</label>
+   <input type="text" id="title" maxlength="140" placeholder="e.g. Bring a current student back to their old high school" required>
+   <label class="l" for="details">Why it could work (optional)</label>
+   <textarea id="details" maxlength="3000" placeholder="Who it reaches, what it might take, anything you've seen work"></textarea>
+   <label class="l" for="myName">Your name</label>
+   <input type="text" id="myName" maxlength="40" placeholder="So the team knows who parked it" required>
+   <label class="l" id="topicLbl">Topic</label>
+   <div class="chips" id="topicPick" role="group" aria-labelledby="topicLbl"></div>
+   <div class="row"><button class="btn" id="addBtn" type="submit">Park it</button><span class="note" id="addNote"></span></div>
+  </form>
+ </div>
+</header>
+<main class="wrap">
+ <div class="bar">
+  <div class="tabs" id="tabs" role="group" aria-label="Status"></div>
+  <div class="tools">
+   <input type="text" id="search" placeholder="Search ideas" aria-label="Search ideas">
+   <select id="sort" aria-label="Sort"><option value="votes">Most thumbs up</option><option value="new">Newest</option></select>
+  </div>
+ </div>
+ <div class="chips" id="topicFilter" role="group" aria-label="Filter by topic"></div>
+ <div class="status" id="status">Loading ideas…</div>
+ <div class="grid" id="grid"></div>
+</main>
+<dialog id="edit">
+ <form method="dialog" id="editForm">
+  <h2 style="margin:0 0 6px">Edit idea</h2>
+  <label class="l" for="eTitle">The idea</label><input type="text" id="eTitle" maxlength="140">
+  <label class="l" for="eDetails">Why it could work</label><textarea id="eDetails" maxlength="3000" rows="5"></textarea>
+  <label class="l" for="eTopic">Topic</label><select id="eTopic"></select>
+  <div class="row"><button class="btn" id="eSave" value="save">Save</button><button class="ghost" value="cancel" formnovalidate>Cancel</button><span class="sp" style="flex:1"></span><button class="ghost" id="eDel" type="button" style="color:var(--acc)">Delete idea</button></div>
+ </form>
+</dialog>
+<script>
+// ==== PASTE YOUR FIREBASE CONFIG HERE (Firebase console > Project settings > Your apps > Web app) ====
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAjxcuQqOrMDEm8YFcVLtuqMor10PhBvRU",
+  authDomain: "parkside-ideas-f1391.firebaseapp.com",
+  projectId: "parkside-ideas-f1391",
+  appId: "1:657068911540:web:db83c0378322fcdec7a0e1"
+};
+// =====================================================================================================
+{
+const TOPICS=[
+ {id:"team",name:"Team & territory",c:"#0a7a4f"},
+ {id:"parents",name:"Parents & families",c:"#c2410c"},
+ {id:"schools",name:"High schools & partners",c:"#1d6fb8"},
+ {id:"events",name:"Events & campus visits",c:"#8a4fd1"},
+ {id:"digital",name:"Digital & marketing",c:"#b8860b"},
+ {id:"other",name:"Other",c:"#6b7280"}];
+const STATUS=[
+ {id:"parked",name:"Parked"},{id:"agenda",name:"On the agenda"},{id:"trying",name:"Trying it"},{id:"done",name:"Wrapped up"}];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const myName=()=>($("myName").value.trim()||"Someone").slice(0,40);
+const topic=id=>TOPICS.find(t=>t.id===id)||TOPICS[TOPICS.length-1];
+let db=null,me=null,isOwner=false,canWrite=true;
+let ideas=[],votes=[],comments=[],names={};
+let pickTopic="other",fStatus="all",fTopic="all";
+const open=new Set(),expanded=new Set();
+
+function chips(el,items,cur,on){el.innerHTML=items.map(t=>`<button type="button" class="chip" data-id="${t.id}" aria-pressed="${t.id===cur}">${esc(t.name)}</button>`).join("");
+ el.onclick=e=>{const b=e.target.closest(".chip");if(b)on(b.dataset.id)}}
+function drawPick(){chips($("topicPick"),TOPICS,pickTopic,id=>{pickTopic=id;drawPick()})}
+function drawTopicFilter(){chips($("topicFilter"),[{id:"all",name:"All topics"},...TOPICS],fTopic,id=>{fTopic=id;drawTopicFilter();render()})}
+drawPick();drawTopicFilter();
+$("eTopic").innerHTML=TOPICS.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join("");
+
+function when(ms){if(!ms)return"";const d=new Date(ms),n=Date.now(),days=Math.floor((n-ms)/864e5);
+ if(days<1)return"today";if(days<2)return"yesterday";if(days<7)return days+" days ago";
+ return d.toLocaleDateString(undefined,{month:"short",day:"numeric"})}
+const who=(id,fallback)=>id&&id===me?"You":fallback||"Someone";
+function resolveNames(){}
+
+function counts(){const v={},c={};votes.forEach(x=>{v[x.idea]=(v[x.idea]||0)+1});comments.forEach(x=>{(c[x.idea]=c[x.idea]||[]).push(x)});return{v,c}}
+
+function render(){
+ const {v,c}=counts();
+ const tc={all:ideas.length};STATUS.forEach(s=>tc[s.id]=0);ideas.forEach(i=>tc[i.status||"parked"]++);
+ $("tabs").innerHTML=[{id:"all",name:"All"},...STATUS].map(s=>`<button type="button" class="tab" data-id="${s.id}" aria-pressed="${s.id===fStatus}">${esc(s.name)}<small>${tc[s.id]||0}</small></button>`).join("");
+ $("stats").innerHTML=`<div><b>${ideas.length}</b><span>ideas parked</span></div><div><b>${tc.agenda||0}</b><span>on the agenda</span></div><div><b>${ideas.filter(i=>(i.status||"parked")==="parked"&&(v[i.id]||0)>=2).length}</b><span>up for next WIGs</span></div><div><b>${tc.trying||0}</b><span>being tried</span></div>`;
+ const q=$("search").value.trim().toLowerCase();
+ let list=ideas.filter(i=>(fStatus==="all"||(i.status||"parked")===fStatus)&&(fTopic==="all"||topic(i.topic).id===fTopic)&&(!q||(i.title+" "+(i.details||"")).toLowerCase().includes(q)));
+ list.sort($("sort").value==="new"?(a,b)=>(b.at||0)-(a.at||0):(a,b)=>(v[b.id]||0)-(v[a.id]||0)||(b.at||0)-(a.at||0));
+ const g=$("grid");
+ const focused=document.activeElement?.closest?.(".card")?.dataset.id,fv=focused&&document.activeElement.classList.contains("cmin")?document.activeElement.value:null;
+ if(!list.length){g.innerHTML=`<div class="empty">${ideas.length?"No ideas match these filters.":"No ideas parked yet. Add the first one above."}</div>`;return}
+ g.innerHTML=list.map(i=>{const t=topic(i.topic),mine=me&&votes.some(x=>x.idea===i.id&&x.by===me),cm=(c[i.id]||[]).sort((a,b)=>a.at-b.at),long=(i.details||"").length>220,ex=expanded.has(i.id);
+  const canEdit=isOwner||(me&&i.by===me);
+  return `<article class="card${open.has(i.id)?" open":""}" data-id="${esc(i.id)}" style="--c:${t.c}">
+  <div class="meta"><span class="tag">${esc(t.name)}</span><span>${esc(who(i.by,i.credit||i.byName))} · ${esc(when(i.at))}</span></div>
+  <h3>${esc(i.title)}</h3>
+  ${i.details?`<p>${esc(long&&!ex?i.details.slice(0,220).trimEnd()+"…":i.details)}</p>`:""}
+  ${long?`<button class="more" data-act="more">${ex?"Show less":"Read more"}</button>`:""}
+  <div class="foot">
+   <button class="vote" data-act="vote" aria-pressed="${!!mine}" ${canWrite?"":"disabled"} title="Thumbs up: 2 or more and we discuss it at the next WIGs meeting" aria-label="Thumbs up">👍 <span>${v[i.id]||0}</span></button>
+   ${(v[i.id]||0)>=2&&(i.status||"parked")==="parked"?`<span class="wigs">Up for WIGs</span>`:""}
+   <button class="ghost" data-act="cm" aria-expanded="${open.has(i.id)}">Comments ${cm.length||""}</button>
+   <span class="sp"></span>
+   <select data-act="status" aria-label="Status" ${canWrite?"":"disabled"}>${STATUS.map(s=>`<option value="${s.id}"${(i.status||"parked")===s.id?" selected":""}>${esc(s.name)}</option>`).join("")}</select>
+   ${canEdit?`<button class="ghost" data-act="edit" aria-label="Edit idea">Edit</button>`:""}
+  </div>
+  <div class="cmts">${cm.map(x=>`<p class="cm"><b>${esc(who(x.by,x.credit||x.byName))}</b><span>${esc(when(x.at))}</span>${(isOwner||(me&&x.by===me))?` <button class="more" data-act="delcm" data-c="${esc(x.id)}" style="font-size:12px;margin-left:6px">remove</button>`:""}<br>${esc(x.text)}</p>`).join("")}
+   ${canWrite?`<form class="cmform" data-act="addcm"><input class="cmin" type="text" maxlength="1000" placeholder="Add a thought" aria-label="Add a comment"><button class="ghost">Post</button></form>`:""}</div>
+ </article>`}).join("");
+ if(focused&&fv!==null){const inp=g.querySelector(`.card[data-id="${CSS.escape(focused)}"] .cmin`);if(inp){inp.value=fv;inp.focus()}}
+}
+
+$("tabs").onclick=e=>{const b=e.target.closest(".tab");if(b){fStatus=b.dataset.id;render()}};
+$("search").oninput=render;$("sort").onchange=render;
+const say=(t)=>{$("status").textContent=t};
+
+$("grid").addEventListener("click",async e=>{
+ const b=e.target.closest("[data-act]");if(!b||b.tagName==="SELECT"||b.tagName==="FORM")return;
+ const id=b.closest(".card").dataset.id,act=b.dataset.act;
+ if(act==="more"){expanded.has(id)?expanded.delete(id):expanded.add(id);render()}
+ if(act==="cm"){open.has(id)?open.delete(id):open.add(id);render();if(open.has(id))$("grid").querySelector(`.card[data-id="${CSS.escape(id)}"] .cmin`)?.focus()}
+ if(act==="vote"&&db&&me){const ref=db.doc("votes/"+id+"__"+me);const has=votes.some(x=>x.idea===id&&x.by===me);
+  b.disabled=true;try{has?await ref.delete():await ref.set({idea:id,by:me,at:Date.now()})}catch(err){fail(err)}b.disabled=false}
+ if(act==="edit"){const i=ideas.find(x=>x.id===id);if(!i)return;$("eTitle").value=i.title;$("eDetails").value=i.details||"";$("eTopic").value=topic(i.topic).id;$("edit").dataset.id=id;$("edit").showModal()}
+ if(act==="delcm"&&db){try{await db.doc("comments/"+b.dataset.c).delete()}catch(err){fail(err)}}
+});
+$("grid").addEventListener("change",async e=>{if(e.target.dataset.act!=="status"||!db)return;const id=e.target.closest(".card").dataset.id;
+ try{await db.doc("ideas/"+id).update({status:e.target.value})}catch(err){fail(err)}});
+$("grid").addEventListener("submit",async e=>{e.preventDefault();if(!db)return;const f=e.target,id=f.closest(".card").dataset.id,inp=f.querySelector("input"),text=inp.value.trim();if(!text)return;
+ inp.disabled=true;try{await db.collection("comments").add({idea:id,text,by:me,byName:myName(),at:Date.now()});inp.value=""}catch(err){fail(err)}inp.disabled=false;inp.focus()});
+
+$("editForm").addEventListener("submit",async e=>{const d=$("edit"),id=d.dataset.id;if(e.submitter?.value!=="save"||!db)return;
+ const title=$("eTitle").value.trim();if(!title){e.preventDefault();return}
+ try{await db.doc("ideas/"+id).update({title,details:$("eDetails").value.trim(),topic:$("eTopic").value})}catch(err){fail(err)}});
+$("eDel").onclick=async()=>{const d=$("edit"),id=d.dataset.id;
+ if($("eDel").dataset.sure!=="1"){$("eDel").dataset.sure="1";$("eDel").textContent="Tap again to delete";return}
+ $("eDel").dataset.sure="";$("eDel").textContent="Delete idea";d.close();
+ try{await db.doc("ideas/"+id).delete();for(const x of votes.filter(v=>v.idea===id))await db.doc("votes/"+x.id).delete();for(const x of comments.filter(c=>c.idea===id))await db.doc("comments/"+x.id).delete()}catch(err){fail(err)}};
+$("edit").addEventListener("close",()=>{$("eDel").dataset.sure="";$("eDel").textContent="Delete idea"});
+
+function fail(err){if(err?.code==="invalid_argument"&&canWrite){canWrite=false;render();say("You can view this board but not add to it. Ask Zach for help.")}
+ else if(err?.code==="quota_exceeded")say("The board is full. Ask Zach to clear out some wrapped-up ideas.");
+ else say("That didn't save. Check your connection and try again.")}
+
+$("addForm").addEventListener("submit",async e=>{e.preventDefault();
+ const title=$("title").value.trim();if(!title)return;
+ if(!db){$("addNote").textContent="Still connecting, try again in a moment.";return}
+ $("addBtn").disabled=true;$("addNote").textContent="Parking…";
+ try{await db.collection("ideas").add({title,details:$("details").value.trim(),topic:pickTopic,status:"parked",by:me,byName:myName(),at:Date.now()});
+  try{localStorage.setItem("pl-name",$("myName").value.trim())}catch{}$("title").value="";$("details").value="";pickTopic="other";drawPick();$("addNote").textContent="Parked. Thanks!";setTimeout(()=>$("addNote").textContent="",3000)}
+ catch(err){$("addNote").textContent="";fail(err)}
+ $("addBtn").disabled=false});
+
+(async()=>{
+ const timer=setTimeout(()=>say("Can't reach the board yet. It will appear as soon as it connects."),10000);
+ if(!FIREBASE_CONFIG.projectId||!window.firebase){clearTimeout(timer);say("This board isn't connected to its database yet.");$("addBtn").disabled=true;return}
+ firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore();
+ try{me=localStorage.getItem("pl-id");if(!me){me="u"+crypto.randomUUID().replace(/-/g,"");localStorage.setItem("pl-id",me)}$("myName").value=localStorage.getItem("pl-name")||""}catch{me="u"+Math.random().toString(36).slice(2)}
+ isOwner=location.hash==="#admin";
+ const map=s=>s.docs.map(d=>({id:d.id,...d.data()}));
+ const ready=s=>{if(!s.metadata.fromCache){clearTimeout(timer);say("")}};
+ const err=e=>{clearTimeout(timer);say("The board couldn't load. Try refreshing later.")};
+ db.collection("ideas").onSnapshot({includeMetadataChanges:true},s=>{ideas=map(s);ready(s);render()},err);
+ db.collection("votes").onSnapshot(s=>{votes=map(s);render()},err);
+ db.collection("comments").onSnapshot(s=>{comments=map(s);render()},err);
+})();
+}
+</script>
+</body>
+</html>
