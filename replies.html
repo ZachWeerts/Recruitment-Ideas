@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Canned Email Replies · UW-Parkside Recruitment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f7f4,#101613);--card:light-dark(#fff,#18211c);--ink:light-dark(#14201a,#e9efe9);--mute:light-dark(#5b6a61,#9fb0a5);
+--line:light-dark(#dfe5df,#2a3830);--green:#0a5c3c;--green2:light-dark(#e3f1e9,#1d3a2b);--acc:#ff5a36;--hl:light-dark(#fff1b8,#4a3d0c)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+header{background:var(--green);color:#fff;padding:28px 0 32px;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;inset:auto 0 0 0;height:10px;background:repeating-linear-gradient(90deg,#fff 0 46px,transparent 46px 92px);opacity:.25}
+header a{color:#fff}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 12px;font-weight:800;letter-spacing:-.01em}
+.lede{margin:0 0 12px;max-width:46ch;color:#d9eee2}
+.back{font-size:14px;font-weight:600}
+.me{background:var(--card);color:var(--ink);border-radius:14px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.me h2{margin:0 0 4px;font-size:19px}
+.me p{margin:0 0 8px;font-size:14px;color:var(--mute)}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+@media(max-width:480px){.fields{grid-template-columns:1fr}}
+label{display:block;font-weight:600;font-size:13px;margin:6px 0 3px}
+input[type=text],input[type=search]{width:100%;font-size:16px;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
+.bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:22px 0 12px}
+.bar input{flex:1 1 260px;max-width:420px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:7px 13px;min-height:40px;cursor:pointer;font-size:14px}
+.chip[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.how{font-size:14px;color:var(--mute);margin:0 0 16px}
+.how mark{background:var(--hl);color:inherit;border-radius:4px;padding:0 3px}
+.list{display:grid;gap:14px;padding-bottom:40px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px 18px}
+.card .tag{font-size:13px;font-weight:700;color:var(--green)}
+@media(prefers-color-scheme:dark){.card .tag{color:#7fd1a6}}
+.card h3{margin:2px 0 8px;font-size:19px;line-height:1.25}
+.subj{font-size:14px;color:var(--mute);margin:0 0 8px}
+.subj b{color:var(--ink);font-weight:600}
+.body{white-space:pre-wrap;background:var(--bg);border-radius:10px;padding:12px 14px;margin:0;font:15px/1.6 Archivo,system-ui,sans-serif;max-height:9.5em;overflow:hidden;position:relative}
+.card.open .body{max-height:none}
+.body mark{background:var(--hl);color:inherit;border-radius:4px;padding:0 2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:10px 18px;min-height:44px;font-weight:700;cursor:pointer}
+.btn2{background:transparent;border:1.5px solid var(--line);border-radius:10px;padding:9px 14px;min-height:44px;font-weight:600;cursor:pointer}
+.done{font-size:14px;color:var(--green);font-weight:700}
+@media(prefers-color-scheme:dark){.done{color:#7fd1a6}}
+.empty{color:var(--mute)}
+footer{color:var(--mute);font-size:14px;padding:0 0 40px}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap top">
+  <div>
+   <h1>Canned Email Replies</h1>
+   <p class="lede">Ready-to-send answers to the questions students ask most. Find one, add the student's name, copy it into your email, and fill in anything highlighted.</p>
+   <a class="back" href="./">← Back to the Recruitment Ideas Parking Lot</a>
+  </div>
+  <form class="me" autocomplete="off" onsubmit="return false">
+   <h2>Fill in your details once</h2>
+   <p>They're added to every reply and saved on this device only.</p>
+   <div class="fields">
+    <div><label for="stu">Student's first name</label><input type="text" id="stu" placeholder="e.g. Maya"></div>
+    <div><label for="nm">Your name</label><input type="text" id="nm" data-save placeholder="e.g. Jordan Lee"></div>
+    <div><label for="ttl">Your title</label><input type="text" id="ttl" data-save placeholder="Admissions Counselor"></div>
+    <div><label for="ph">Your phone</label><input type="text" id="ph" data-save placeholder="262-595-…"></div>
+    <div><label for="em">Your email</label><input type="text" id="em" data-save placeholder="you@uwp.edu"></div>
+    <div><label for="mtg">Your meeting link (optional)</label><input type="text" id="mtg" data-save placeholder="Calendly or Bookings link"></div>
+   </div>
+  </form>
+ </div>
+</header>
+<main class="wrap">
+ <div class="bar"><input type="search" id="q" placeholder="Search replies, e.g. FAFSA, visit, transcript" aria-label="Search replies"></div>
+ <div class="chips" id="cats" role="group" aria-label="Filter by topic"></div>
+ <p class="how"><mark>Highlighted text</mark> is something you fill in yourself, like a date or a link. Always give it a quick read before you hit send.</p>
+ <div class="list" id="list"></div>
+</main>
+<footer class="wrap">Want a reply added or changed? Park the idea on the board with the topic “Other”, or tell Zach.</footer>
+<script>
+// {student} {me} {title} {meeting} are filled from the boxes above. [square brackets] are highlighted for the counselor to fill in.
+const R=[
+{c:"Applying",t:"How do I apply?",s:"Applying to UW-Parkside",b:`Hi {student},
+
+Thanks for reaching out, and I'm so glad you're thinking about UW-Parkside!
+
+Applying is quick. Here's how:
+1. Fill out the free Universities of Wisconsin application at apply.wisconsin.edu and choose UW-Parkside.
+2. Ask your high school counselor to send your transcript.
+3. Watch your email. We'll send updates and your next steps there.
+
+If you get stuck on any part of it, just reply to this email or {meeting}. I'm happy to walk through it with you.`},
+{c:"Applying",t:"What do I need to send?",s:"Your application checklist",b:`Hi {student},
+
+Great question! To finish your application, we'll need:
+- Your completed application
+- Your high school transcript [add any other items, such as test scores if the student wants them considered]
+
+Once those are in, we can make a decision. You can check what we've received in your applicant portal at [portal link].
+
+Let me know if you have any questions along the way.`},
+{c:"Applying",t:"Application is incomplete",s:"You're almost done with your UW-Parkside application",b:`Hi {student},
+
+You're so close! Your application to UW-Parkside is started, but we're still missing:
+- [missing item]
+
+Once we have that, we can review your application. If something is holding you up, reply here and I'll help sort it out.`},
+{c:"Admission status",t:"When will I hear back?",s:"Your admission decision",b:`Hi {student},
+
+Thanks for checking in! Once your application is complete, decisions usually go out within [time frame]. You'll get an email, and your decision will also show up in your applicant portal at [portal link].
+
+Right now your application is [status]. I'll keep an eye on it for you.`},
+{c:"Admission status",t:"Congrats, you're admitted! Next steps",s:"Congratulations, {student}! Your next steps",b:`Hi {student},
+
+Congratulations on your admission to UW-Parkside! We're so excited to have you as a Ranger.
+
+Here's what to do next:
+1. Confirm your spot at [enrollment deposit or confirmation link].
+2. Complete the FAFSA if you haven't yet, so we can put together your financial aid.
+3. Sign up for orientation at [orientation link].
+4. [Housing step, if they plan to live on campus]
+
+I'm here to help with any of these. Reply anytime, or {meeting}.`},
+{c:"Visits & events",t:"I'd like to visit campus",s:"Come see UW-Parkside",b:`Hi {student},
+
+We'd love to show you around! You can pick a day and time that works for you at [visit link]. A visit usually includes [what's included, such as a campus tour and time with a counselor].
+
+Feel free to bring family. If none of the times work, let me know and I'll see what I can set up.`},
+{c:"Visits & events",t:"Upcoming event invite",s:"You're invited: [event name] at UW-Parkside",b:`Hi {student},
+
+I wanted to personally invite you to [event name] on [date] at [time]. It's a great way to [what they'll get out of it, such as meet professors, tour the dorms, talk with current students].
+
+Save your spot at [registration link]. Family is welcome too. Hope to see you there!`},
+{c:"Visits & events",t:"Thanks for visiting",s:"Thanks for visiting UW-Parkside!",b:`Hi {student},
+
+Thank you for visiting campus! It was great meeting you. I hope you got a good feel for what life is like as a Ranger.
+
+If any questions came up after the visit, I'd love to hear them. And if you're ready, you can apply at apply.wisconsin.edu.`},
+{c:"Cost & aid",t:"How much does it cost?",s:"The cost of UW-Parkside",b:`Hi {student},
+
+Great question, and an important one! You can see current tuition, fees and housing costs at [cost of attendance link]. UW-Parkside is one of the most affordable universities in Wisconsin, and most students receive some kind of financial aid.
+
+For a personal estimate, try our net price calculator at [net price calculator link]. And be sure to file the FAFSA at studentaid.gov so we can see what aid you qualify for.
+
+Happy to talk through any of it with you.`},
+{c:"Cost & aid",t:"FAFSA help",s:"Help with your FAFSA",b:`Hi {student},
+
+The FAFSA can feel like a lot, but you've got this! A few tips:
+- Fill it out at studentaid.gov.
+- Add UW-Parkside's school code: [school code].
+- You and a parent will each need an FSA ID to sign.
+
+Our Financial Aid office is great at helping with this. You can reach them at [financial aid phone or email]. You're also welcome to {meeting}.`},
+{c:"Scholarships",t:"Are there scholarships?",s:"Scholarships at UW-Parkside",b:`Hi {student},
+
+Yes! UW-Parkside offers scholarships for new students. [Describe how they're awarded, such as automatically at admission or through one application.]
+
+You can see the options and deadlines at [scholarship link]. The most important step is to apply early so you're considered for everything you qualify for.`},
+{c:"Majors & academics",t:"Do you have my major?",s:"[Major] at UW-Parkside",b:`Hi {student},
+
+Thanks for telling me you're interested in [major]! [Yes, we offer it / We offer a related program called ___.]
+
+You can read about the program, classes and careers at [program link]. If you'd like, I can connect you with a professor or a current student in the program. Just let me know.`},
+{c:"Majors & academics",t:"I'm not sure what to major in",s:"It's OK to be undecided",b:`Hi {student},
+
+That's totally normal, and lots of students start out undecided! At UW-Parkside you'll have an advisor who helps you explore your options while you take classes that count toward graduation.
+
+If you tell me a bit about what you enjoy, I'm happy to suggest a few programs to look at.`},
+{c:"Housing & campus life",t:"Housing and living on campus",s:"Living on campus at UW-Parkside",b:`Hi {student},
+
+Living on campus is a great way to make friends and get involved. You can see the residence halls, costs and how to apply at [housing link].
+
+Once you're admitted, you can apply for housing [timing or steps]. Let me know if you have questions about roommates, meal plans or anything else.`},
+{c:"Housing & campus life",t:"What is there to do on campus?",s:"Life as a Ranger",b:`Hi {student},
+
+There's a lot going on! Students get involved in [clubs, intramurals, Division II athletics, events, etc.], and our campus is surrounded by trails and nature.
+
+You can browse clubs and activities at [student life link]. The best way to get a feel for it is to visit, and I'd be happy to help you plan a trip.`},
+{c:"Transfer",t:"I want to transfer",s:"Transferring to UW-Parkside",b:`Hi {student},
+
+We'd love to have you transfer to UW-Parkside! Here's how to get started:
+1. Apply at apply.wisconsin.edu and choose UW-Parkside.
+2. Send official transcripts from every college you've attended.
+3. [High school transcript requirement, if any]
+
+To see how your credits will transfer, check [transfer credit link]. I'm happy to look at your situation with you, so feel free to {meeting}.`},
+{c:"Follow-up",t:"Checking in (no reply yet)",s:"Checking in, {student}",b:`Hi {student},
+
+I wanted to check in and see how your college search is going. Do you have any questions about UW-Parkside I can help with?
+
+Whether it's applying, costs, visiting or something else, I'm here. Just reply to this email.`},
+{c:"Follow-up",t:"Nice to meet you (after a school visit or fair)",s:"Great meeting you, {student}!",b:`Hi {student},
+
+It was great meeting you at [event or school] today! Thanks for stopping by to learn about UW-Parkside.
+
+As promised, here's [info they asked about]. When you're ready, you can apply at apply.wisconsin.edu, or {meeting} if you'd like to talk more.`},
+{c:"Parents",t:"Reply to a parent or guardian",s:"Re: [Student's name] and UW-Parkside",b:`Hi [parent's name],
+
+Thank you for reaching out! I'm [student's name]'s admissions counselor, and I'm glad to help your family.
+
+[Answer to their question.]
+
+You're always welcome to contact me directly. If it's easier, you can also {meeting}.`}
+];
+const SIG=`
+
+Best,
+{me}
+{title}
+University of Wisconsin-Parkside
+{phone}
+{email}`;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const v=id=>$("#"+id).value.trim();
+document.querySelectorAll("[data-save]").forEach(i=>{i.value=localStorage.getItem("cr_"+i.id)||"";});
+function fill(text){
+ const m=v("mtg");
+ return text
+  .replace(/\{student\}/g,v("stu")||"there")
+  .replace(/\{meeting\}/g,m?`grab a time with me here: ${m}`:"give me a call")
+  .replace(/\{me\}/g,v("nm")||"[Your name]")
+  .replace(/\{title\}/g,v("ttl")||"Admissions Counselor")
+  .replace(/\{phone\}\n?/g,v("ph")?v("ph")+"\n":"")
+  .replace(/\{email\}/g,v("em"))
+  .trimEnd();
+}
+const hl=s=>esc(s).replace(/\[[^\]]+\]/g,m=>`<mark>${m}</mark>`);
+const cats=["All",...new Set(R.map(r=>r.c))];let cat="All";
+$("#cats").innerHTML=cats.map(c=>`<button type="button" class="chip" data-c="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join("");
+$("#cats").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;cat=b.dataset.c;document.querySelectorAll("#cats .chip").forEach(x=>x.setAttribute("aria-pressed",x===b));draw();};
+const open=new Set();
+function draw(){
+ const q=$("#q").value.trim().toLowerCase();
+ const rows=R.map((r,i)=>({...r,i})).filter(r=>(cat==="All"||r.c===cat)&&(!q||(r.t+" "+r.s+" "+r.b+" "+r.c).toLowerCase().includes(q)));
+ $("#list").innerHTML=rows.length?rows.map(r=>`<article class="card${open.has(r.i)?" open":""}" data-i="${r.i}">
+  <div class="tag">${esc(r.c)}</div><h3>${esc(r.t)}</h3>
+  <p class="subj">Subject: <b>${hl(fill(r.s))}</b></p>
+  <pre class="body">${hl(fill(r.b+SIG))}</pre>
+  <div class="row"><button type="button" class="btn" data-act="copy">Copy reply</button><button type="button" class="btn2" data-act="subj">Copy subject</button><button type="button" class="btn2" data-act="more">${open.has(r.i)?"Show less":"Show full reply"}</button><span class="done" aria-live="polite"></span></div>
+ </article>`).join(""):`<p class="empty">No replies match that search. Try a different word.</p>`;
+}
+async function copy(text,el,msg){
+ try{await navigator.clipboard.writeText(text);}catch{const t=document.createElement("textarea");t.value=text;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();}
+ el.textContent=msg;setTimeout(()=>el.textContent="",2500);
+}
+$("#list").onclick=e=>{
+ const b=e.target.closest("button[data-act]");if(!b)return;
+ const card=b.closest(".card"),i=+card.dataset.i,r=R[i],done=card.querySelector(".done");
+ if(b.dataset.act==="copy")copy(fill(r.b+SIG),done,"Copied! Paste it into your email.");
+ if(b.dataset.act==="subj")copy(fill(r.s),done,"Subject copied.");
+ if(b.dataset.act==="more"){open.has(i)?open.delete(i):open.add(i);draw();}
+};
+document.querySelector(".me").addEventListener("input",e=>{if(e.target.dataset.save!==undefined)localStorage.setItem("cr_"+e.target.id,e.target.value);draw();});
+$("#q").addEventListener("input",draw);
+draw();
+</script>
+</body>
+</html>
