@@ -69,6 +69,13 @@ li small{display:block;color:var(--mute);font-size:14px}
 .news{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
 .story{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:8px}
 .posts .story{background:var(--green);border-color:var(--green);color:#fff}
+.story{overflow:hidden}
+.photo{position:relative;margin:-18px -18px 6px;aspect-ratio:16/9;overflow:hidden;background:linear-gradient(var(--sky1),var(--sky2) 75%)}
+.photo img{position:relative;width:100%;height:100%;object-fit:cover;display:block}
+.photo .scene{height:85%}
+.credit{font-size:12px!important;margin-top:-4px}
+@media(min-width:761px){.posts .story.pic{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);column-gap:20px;align-content:center}
+.posts .pic .photo{grid-row:1/span 6;margin:-18px 0 -18px -18px;aspect-ratio:auto;min-height:190px}.posts .pic .photo img{position:absolute;inset:0}}
 .story h3{font-size:19px;line-height:1.3;font-weight:600}.posts .story h3{font-size:22px}
 .story h3 a{color:var(--greenText);overflow-wrap:anywhere}.posts .story h3 a{color:#fff}
 .story p{overflow-wrap:anywhere;white-space:pre-line}
@@ -177,6 +184,8 @@ input,select{width:100%;font-size:16px;padding:10px 12px;min-height:44px;border:
  <h2 id="postHeading"></h2>
  <label for="pTitle">Headline</label><input type="text" id="pTitle" maxlength="200" required>
  <label for="pUrl">Link to the article</label><input type="text" id="pUrl" inputmode="url" maxlength="2000" required>
+ <label for="pImage">Photo link (optional)</label><input type="text" id="pImage" inputmode="url" maxlength="2000" aria-describedby="pImageHint">
+ <p class="hint" id="pImageHint">Right-click a photo in the article, choose Copy image address, and paste it here.</p>
  <label for="pNote">Why it matters to the team (optional)</label><textarea id="pNote" maxlength="1000"></textarea>
  <p class="err" id="postErr" role="alert"></p>
  <div class="row"><button class="btn" id="pSave">Post</button><button class="ghost" type="button" id="pCancel">Cancel</button></div>
@@ -271,11 +280,15 @@ function render(){
 }
 /* Home: posted articles (kind:"post") and the weekly stories (kind:"news") */
 let shown=6;
+const SCENE=document.querySelector(".scene").outerHTML;
+$("panel-home").addEventListener("error",e=>{if(e.target.matches?.(".photo img")){e.target.closest(".story").querySelector(".credit")?.remove();e.target.remove()}},true);
 function storyCard(d){
  const url=safeUrl(String(d.url||"")),src=d.source||(url?new URL(url).hostname.replace(/^www\./,""):"");
  // "date" is a plain YYYY-MM-DD publication date, so read it as local time.
  const day=d.kind==="post"?"Posted "+when(d.at):d.date?when(new Date(d.date+"T12:00").getTime()):"";
- return `<article class="story" data-id="${esc(d.id)}"><small>${esc([src,day].filter(Boolean).join(", "))}</small><h3>${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(d.title)}</a>`:esc(d.title)}</h3>${d.note?`<p>${esc(d.note)}</p>`:""}${d.idea?`<p class="try"><b>For Parkside:</b> ${esc(d.idea)}</p>`:""}${isAdmin?acts(d,"Edit"):""}</article>`}
+ // Photos load from the publisher's own site. News without one, or whose photo is gone, shows the hills drawing instead.
+ const img=safeUrl(String(d.image||"")),pic=img||d.kind==="news";
+ return `<article class="story${pic?" pic":""}" data-id="${esc(d.id)}">${pic?`<div class="photo">${SCENE}${img?`<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:""}</div>`:""}<small>${esc([src,day].filter(Boolean).join(", "))}</small><h3>${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(d.title)}</a>`:esc(d.title)}</h3>${d.note?`<p>${esc(d.note)}</p>`:""}${img&&d.credit?`<small class="credit">Photo: ${esc(d.credit)}</small>`:""}${d.idea?`<p class="try"><b>For Parkside:</b> ${esc(d.idea)}</p>`:""}${isAdmin?acts(d,"Edit"):""}</article>`}
 function renderHome(){
  const posts=docs.filter(d=>d.kind==="post").sort((a,b)=>(b.at||0)-(a.at||0));
  const news=docs.filter(d=>d.kind==="news").sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
@@ -295,7 +308,7 @@ $("panel-home").addEventListener("click",async e=>{const b=e.target.closest("[da
 let editingPost=null;
 function openPost(d){
  editingPost=d||null;$("postHeading").textContent=d?"Edit article":"Post an article";$("pSave").textContent=d?"Save":"Post";
- $("pTitle").value=d?.title||"";$("pUrl").value=d?.url||"";$("pNote").value=d?.note||"";$("postErr").textContent="";
+ $("pTitle").value=d?.title||"";$("pUrl").value=d?.url||"";$("pNote").value=d?.note||"";$("pImage").value=d?.image||"";$("postErr").textContent="";
  $("postDialog").showModal();$("pTitle").focus();
 }
 $("newPost").addEventListener("click",()=>openPost());
@@ -304,10 +317,12 @@ $("postForm").addEventListener("submit",async e=>{e.preventDefault();
  const title=$("pTitle").value.trim(),url=safeUrl($("pUrl").value),note=$("pNote").value.trim();
  if(!title){$("postErr").textContent="Add a headline.";return}
  if(!url){$("postErr").textContent="That doesn't look like a web link. Copy the article's address and paste it again.";$("pUrl").focus();return}
+ const image=$("pImage").value.trim()?safeUrl($("pImage").value):"";
+ if(image===null){$("postErr").textContent="That photo link doesn't look right. Copy the image address again, or leave it empty.";$("pImage").focus();return}
  $("pSave").disabled=true;$("postErr").textContent="";
  try{
-  if(editingPost)await col().doc(editingPost.id).update({title,url,note});
-  else await col().add({kind:"post",title,url,note,at:Date.now()});
+  if(editingPost)await col().doc(editingPost.id).update({title,url,note,image});
+  else await col().add({kind:"post",title,url,note,image,at:Date.now()});
   $("postDialog").close();
  }catch{$("postErr").textContent="That didn't save. Check your connection and try again."}
  $("pSave").disabled=false;
