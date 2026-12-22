@@ -12,7 +12,8 @@
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#f6f7f4,#101613);--card:light-dark(#fff,#18211c);--ink:light-dark(#14201a,#e9efe9);--mute:light-dark(#5b6a61,#9fb0a5);
---line:light-dark(#d5ddd6,#2a3830);--green:#0a5c3c;--greenText:light-dark(#0a5c3c,#7fd1a6);--green2:light-dark(#dcece3,#1d3a2b);--acc:#c93a18;--accText:light-dark(#b83312,#ff9479)}
+--line:light-dark(#d5ddd6,#2a3830);--green:#0a5c3c;--greenText:light-dark(#0a5c3c,#7fd1a6);--green2:light-dark(#dcece3,#1d3a2b);--acc:#c93a18;--accText:light-dark(#b83312,#ff9479);
+--sky1:light-dark(#e4f0ee,#0d1518);--sky2:light-dark(#fbf3e2,#1a2823);--sun:light-dark(#ffdf9e,#33443a);--hill1:light-dark(#c9dfcf,#1b3026);--hill2:light-dark(#9cc4aa,#173a2a);--hill3:light-dark(#4f8f6c,#0e2c1e)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
@@ -28,18 +29,21 @@ h1{font-size:20px;font-weight:800;line-height:1.2;padding-bottom:14px}
 [role=tablist]{display:flex;gap:4px}
 [role=tab]{border:0;background:transparent;color:#d9eee2;font-weight:600;padding:10px 18px;min-height:46px;border-radius:10px 10px 0 0;cursor:pointer}
 [role=tab]:hover{background:rgba(255,255,255,.1)}
-[role=tab][aria-selected=true]{background:var(--bg);color:var(--ink)}
+[role=tab][aria-selected=true]{background:var(--sky1);color:var(--ink)}
 #tab-board[aria-selected=true]{background:var(--green);color:#fff}
 
 #panel-board{flex:1;display:flex;min-height:0}
 #panel-board iframe{flex:1;width:100%;height:100%;border:0;display:block}
-#panel-folders{flex:1;overflow:auto;padding:28px 0 60px}
+#panel-folders{flex:1;min-height:0;position:relative;display:flex;background:linear-gradient(var(--sky1),var(--sky2) 75%)}
+.scroll{flex:1;overflow:auto;padding:28px 0 60px;position:relative}
+.scene{position:absolute;inset:auto 0 0 0;width:100%;height:min(46vh,420px);pointer-events:none}
+.scene .sun{fill:var(--sun)}.scene .h1{fill:var(--hill1)}.scene .h2{fill:var(--hill2)}.scene .h3{fill:var(--hill3)}
 
 .folders{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding-top:12px}
-.folder{position:relative;border:0;border-radius:0 12px 12px 12px;background:var(--green2);padding:20px 18px;min-height:104px;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end}
+.folder{position:relative;border:0;border-radius:0 12px 12px 12px;background:light-dark(#bcdccb,#1d3a2b);padding:20px 18px;min-height:104px;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end}
 .folder::before{content:"";position:absolute;left:0;top:-12px;width:46%;height:13px;border-radius:9px 9px 0 0;background:inherit}
 .folder b{font-size:22px;font-weight:800;line-height:1.2}
-.folder span{color:var(--mute);font-size:14px}
+.folder span{color:light-dark(#3f4f46,#9fb0a5);font-size:14px}
 .folder[aria-pressed=true]{background:var(--green);color:#fff}
 .folder[aria-pressed=true] span{color:#d9eee2}
 
@@ -97,14 +101,20 @@ input{width:100%;font-size:16px;padding:10px 12px;min-height:44px;border:1.5px s
 <section role="tabpanel" id="panel-board" aria-labelledby="tab-board"></section>
 
 <section role="tabpanel" id="panel-folders" aria-labelledby="tab-folders" hidden>
- <div class="wrap">
+ <svg class="scene" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <circle class="sun" cx="1130" cy="165" r="62"/>
+  <path class="h1" d="M0 420V215L20 219L40 224L60 228L80 232L100 235L120 238L140 241L160 242L180 243L200 244L220 244L240 243L260 242L280 241L300 240L320 238L340 236L360 235L380 234L400 232L420 232L440 231L460 231L480 231L500 231L520 231L540 232L560 232L580 232L600 232L620 232L640 232L660 231L680 229L700 227L720 225L740 222L760 218L780 214L800 210L820 206L840 202L860 197L880 193L900 190L920 186L940 183L960 181L980 179L1000 178L1020 178L1040 179L1060 180L1080 181L1100 183L1120 186L1140 188L1160 191L1180 194L1200 197L1220 200L1240 202L1260 204L1280 206L1300 208L1320 209L1340 209L1360 210L1380 210L1400 211L1420 211L1440 211L1460 211L1480 212L1500 213L1520 214L1540 216L1560 218L1580 220L1600 223V420ZM48 202l6 12h-2l6 17h-20l6 -17h-2zM75 209l5 11h-2l6 17h-19l6 -17h-2zM96 206l7 13h-2l7 20h-23l7 -20h-2zM112 206l7 15h-3l8 22h-26l8 -22h-3zM134 210l7 14h-3l8 21h-24l8 -21h-3zM156 219l6 11h-2l6 17h-20l6 -17h-2zM183 206l9 17h-3l9 26h-30l9 -26h-3zM202 218l6 12h-2l7 18h-21l7 -18h-2zM231 204l9 18h-4l10 27h-32l10 -27h-4zM252 214l7 14h-3l7 21h-24l7 -21h-3zM280 219l5 11h-2l6 16h-19l6 -16h-2zM301 213l6 13h-2l7 19h-22l7 -19h-2zM314 215l6 11h-2l6 17h-20l6 -17h-2zM628 195l9 17h-3l9 26h-30l9 -26h-3zM649 199l8 15h-3l8 23h-27l8 -23h-3zM678 201l7 14h-3l7 20h-24l7 -20h-3zM699 205l5 11h-2l6 16h-19l6 -16h-2zM715 200l6 12h-2l7 18h-21l7 -18h-2zM746 191l7 14h-3l8 21h-24l8 -21h-3zM763 185l8 15h-3l8 23h-27l8 -23h-3zM788 186l6 13h-2l7 19h-23l7 -19h-2zM1305 173l8 16h-3l9 24h-28l9 -24h-3zM1320 176l8 15h-3l8 23h-26l8 -23h-3zM1346 171l9 18h-3l10 26h-31l10 -26h-3zM1371 183l6 13h-2l7 19h-22l7 -19h-2zM1396 187l6 11h-2l6 17h-20l6 -17h-2zM1411 175l8 17h-3l9 25h-29l9 -25h-3zM1430 180l7 15h-3l8 22h-25l8 -22h-3zM1451 177l8 16h-3l9 24h-28l9 -24h-3zM1483 180l8 15h-3l8 23h-26l8 -23h-3zM1506 186l6 13h-2l7 20h-23l7 -20h-2zM1526 182l8 15h-3l8 23h-27l8 -23h-3zM1547 186l7 14h-3l8 21h-25l8 -21h-3zM1573 180l9 18h-4l10 27h-32l10 -27h-4z"/>
+  <path class="h2" d="M0 420V301L20 302L40 302L60 303L80 303L100 302L120 302L140 301L160 300L180 298L200 296L220 294L240 291L260 289L280 286L300 282L320 279L340 276L360 273L380 269L400 266L420 264L440 261L460 259L480 256L500 255L520 253L540 252L560 252L580 251L600 252L620 252L640 253L660 254L680 255L700 256L720 258L740 259L760 261L780 262L800 264L820 265L840 266L860 268L880 269L900 269L920 270L940 271L960 271L980 272L1000 272L1020 272L1040 273L1060 273L1080 273L1100 274L1120 275L1140 275L1160 277L1180 278L1200 279L1220 281L1240 283L1260 285L1280 287L1300 290L1320 292L1340 295L1360 297L1380 300L1400 302L1420 304L1440 306L1460 308L1480 309L1500 310L1520 311L1540 311L1560 311L1580 311L1600 310V420ZM13 241l14 27h-5l15 40h-46l15 -40h-5zM33 241l14 27h-5l15 41h-47l15 -41h-5zM70 232l16 31h-6l17 46h-54l17 -46h-6zM100 254l11 22h-4l12 32h-38l12 -32h-4zM120 241l14 27h-5l15 40h-47l15 -40h-5zM141 247l12 24h-5l13 36h-42l13 -36h-5zM171 256l10 20h-4l11 29h-34l11 -29h-4zM476 193l14 28h-6l16 42h-49l16 -42h-6zM506 207l11 21h-4l12 32h-37l12 -32h-4zM538 185l15 30h-6l16 44h-51l16 -44h-6zM562 198l12 24h-5l13 36h-42l13 -36h-5zM598 184l15 30h-6l16 44h-52l16 -44h-6zM631 186l15 30h-6l16 44h-51l16 -44h-6zM990 220l12 24h-5l13 35h-41l13 -35h-5zM1019 205l15 30h-6l16 44h-52l16 -44h-6zM1057 229l10 20h-4l11 30h-35l11 -30h-4zM1071 227l11 21h-4l12 31h-37l12 -31h-4zM1100 219l12 24h-5l13 36h-42l13 -36h-5zM1134 228l11 22h-4l12 32h-37l12 -32h-4zM1152 224l12 24h-5l13 35h-41l13 -35h-5zM1186 221l13 26h-5l14 38h-44l14 -38h-5zM1223 220l14 27h-5l15 40h-47l15 -40h-5zM1492 251l13 26h-5l14 39h-45l14 -39h-5zM1518 270l9 19h-4l10 28h-32l10 -28h-4zM1545 247l14 28h-6l16 42h-49l16 -42h-6zM1569 247l15 29h-6l16 43h-50l16 -43h-6zM1586 259l12 23h-5l13 35h-40l13 -35h-5z"/>
+  <path class="h3" d="M0 420V332L20 332L40 331L60 331L80 330L100 330L120 329L140 329L160 329L180 329L200 329L220 329L240 329L260 329L280 329L300 329L320 329L340 330L360 330L380 331L400 331L420 332L440 333L460 334L480 334L500 335L520 336L540 337L560 338L580 339L600 340L620 341L640 342L660 343L680 344L700 345L720 346L740 347L760 348L780 349L800 350L820 351L840 352L860 353L880 354L900 355L920 356L940 357L960 357L980 358L1000 358L1020 359L1040 359L1060 360L1080 360L1100 360L1120 360L1140 360L1160 360L1180 360L1200 360L1220 360L1240 360L1260 360L1280 359L1300 359L1320 358L1340 358L1360 357L1380 356L1400 356L1420 355L1440 354L1460 353L1480 352L1500 351L1520 350L1540 349L1560 348L1580 347L1600 346V420ZM20 232l22 44h-9l24 65h-75l24 -65h-9zM57 262l15 30h-6l17 45h-53l17 -45h-6zM99 256l17 33h-7l18 48h-56l18 -48h-7zM140 261l15 30h-6l17 45h-52l17 -45h-6zM171 255l16 32h-7l18 48h-56l18 -48h-7zM211 244l19 37h-8l21 55h-64l21 -55h-8zM697 232l25 49h-10l27 73h-85l27 -73h-10zM747 275l16 32h-7l18 48h-56l18 -48h-7zM776 265l19 37h-8l20 55h-64l20 -55h-8zM1345 286l16 32h-6l17 47h-55l17 -47h-6zM1393 236l26 52h-11l29 77h-89l29 -77h-11zM1422 263l20 40h-8l22 59h-69l22 -59h-8zM1450 283l16 31h-6l17 46h-54l17 -46h-6zM1493 272l18 35h-7l19 52h-60l19 -52h-7zM1541 275l17 33h-7l18 48h-56l18 -48h-7zM1560 231l26 51h-11l28 75h-88l28 -75h-11z"/>
+ </svg>
+ <div class="scroll"><div class="wrap">
   <div class="folders" id="folders" role="group" aria-label="Choose a folder"></div>
   <div class="open">
    <div class="head"><h2 id="folderName"></h2><button class="btn" id="addBtn">Add a document</button></div>
    <p class="status" id="status" role="status"></p>
    <div id="docs"></div>
   </div>
- </div>
+ </div></div>
 </section>
 
 <div id="gate" hidden><form id="gateForm" autocomplete="off">
