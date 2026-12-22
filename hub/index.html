@@ -123,7 +123,7 @@ input,select{width:100%;font-size:16px;padding:10px 12px;min-height:44px;border:
  <div class="scroll"><div class="wrap">
   <p class="status" id="homeStatus" role="status"></p>
   <div id="postsBlock" hidden>
-   <div class="head"><h2>From Zach</h2><button class="btn" id="newPost" hidden>Post an article</button></div>
+   <div class="head"><h2>Worth reading</h2><button class="btn" id="newPost" hidden>Post an article</button></div>
    <div class="posts" id="posts"></div>
   </div>
   <div id="newsBlock" hidden>
@@ -269,7 +269,7 @@ function render(){
  $("docs").innerHTML=!loaded?"":items.length?"<ul>"+subs.map(subRow).join("")+files.map(docRow).join("")+"</ul>"
   :`<p class="empty">${here?"This subfolder is empty.":`Nothing in ${esc(folder.name)}'s folder yet.`} Choose “Add a document” to link the first one.</p>`;
 }
-/* Home: Zach's posts (kind:"post") and the weekly stories (kind:"news") */
+/* Home: posted articles (kind:"post") and the weekly stories (kind:"news") */
 let shown=6;
 function storyCard(d){
  const url=safeUrl(String(d.url||"")),src=d.source||(url?new URL(url).hostname.replace(/^www\./,""):"");
