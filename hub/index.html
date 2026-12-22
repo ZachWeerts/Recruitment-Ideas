@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Parkside Recruiting Hub</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f7f4,#101613);--card:light-dark(#fff,#18211c);--ink:light-dark(#14201a,#e9efe9);--mute:light-dark(#5b6a61,#9fb0a5);
+--line:light-dark(#d5ddd6,#2a3830);--green:#0a5c3c;--greenText:light-dark(#0a5c3c,#7fd1a6);--green2:light-dark(#dcece3,#1d3a2b);--acc:#c93a18;--accText:light-dark(#b83312,#ff9479);
+--sky1:light-dark(#e4f0ee,#0d1518);--sky2:light-dark(#fbf3e2,#1a2823);--sun:light-dark(#ffdf9e,#33443a);--hill1:light-dark(#c9dfcf,#1b3026);--hill2:light-dark(#9cc4aa,#173a2a);--hill3:light-dark(#4f8f6c,#0e2c1e)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;display:flex;flex-direction:column}
+button,input,select{font:inherit;color:inherit}
+h1,h2,h3,p{margin:0}
+:focus-visible{outline:3px solid #ff5a36;outline-offset:2px}
+.wrap{width:100%;max-width:1240px;margin:0 auto;padding:0 20px}
+
+header{background:#07422b;color:#fff;flex:none}
+header .wrap{display:flex;align-items:flex-end;gap:8px 32px;flex-wrap:wrap;padding-top:14px}
+h1{font-size:20px;font-weight:800;line-height:1.2;padding-bottom:14px}
+[role=tablist]{display:flex;gap:4px}
+[role=tab]{border:0;background:transparent;color:#d9eee2;font-weight:600;padding:10px 18px;min-height:46px;border-radius:10px 10px 0 0;cursor:pointer}
+[role=tab]:hover{background:rgba(255,255,255,.1)}
+[role=tab][aria-selected=true]{background:var(--sky1);color:var(--ink)}
+#tab-board[aria-selected=true]{background:var(--green);color:#fff}
+
+#panel-board{flex:1;display:flex;min-height:0}
+#panel-board iframe{flex:1;width:100%;height:100%;border:0;display:block}
+.scenic{flex:1;min-height:0;position:relative;display:flex;background:linear-gradient(var(--sky1),var(--sky2) 75%)}
+.scroll{flex:1;overflow:auto;padding:28px 0 60px;position:relative}
+.scene{position:absolute;inset:auto 0 0 0;width:100%;height:min(46vh,420px);pointer-events:none}
+.scene .sun{fill:var(--sun)}.scene .h1{fill:var(--hill1)}.scene .h2{fill:var(--hill2)}.scene .h3{fill:var(--hill3)}
+
+.folders{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding-top:12px}
+.folder{position:relative;border:0;border-radius:0 12px 12px 12px;background:light-dark(#bcdccb,#1d3a2b);padding:20px 18px;min-height:104px;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end}
+.folder::before{content:"";position:absolute;left:0;top:-12px;width:46%;height:13px;border-radius:9px 9px 0 0;background:inherit}
+.folder b{font-size:22px;font-weight:800;line-height:1.2}
+.folder span{color:light-dark(#3f4f46,#9fb0a5);font-size:14px}
+.folder[aria-pressed=true]{background:var(--green);color:#fff}
+.folder[aria-pressed=true] span{color:#d9eee2}
+
+.open{margin-top:24px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:22px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.head h2{font-size:26px;font-weight:800;line-height:1.2}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:10px 18px;min-height:44px;font-weight:600;cursor:pointer}
+.btn:disabled{opacity:.55;cursor:default}
+.ghost{background:transparent;border:1.5px solid var(--line);border-radius:10px;padding:7px 13px;min-height:44px;cursor:pointer}
+.danger{color:var(--accText);font-weight:600}
+.status{color:var(--mute);margin-top:12px}.status:empty{display:none}
+ul{list-style:none;margin:16px 0 0;padding:0}
+li{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:14px 0}
+li:last-child{padding-bottom:0}
+li a{color:var(--greenText);font-weight:600;font-size:18px;overflow-wrap:anywhere;display:inline-block;padding:2px 0}
+li p{overflow-wrap:anywhere}
+li small{display:block;color:var(--mute);font-size:14px}
+.acts{display:flex;gap:8px;flex:none;flex-wrap:wrap}
+#folderName:focus{outline:none}
+.sublede{color:var(--mute);margin-top:2px}
+#newsBlock{margin-top:32px}#postsBlock[hidden]+#newsBlock{margin-top:0}
+.posts,.news{display:grid;gap:16px;margin-top:14px}
+.news{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+.story{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.posts .story{background:var(--green);border-color:var(--green);color:#fff}
+.story{overflow:hidden}
+.photo{position:relative;margin:-18px -18px 6px;aspect-ratio:16/9;overflow:hidden;background:linear-gradient(var(--sky1),var(--sky2) 75%)}
+.photo img{position:relative;width:100%;height:100%;object-fit:cover;display:block}
+.photo .scene{height:85%}
+.credit{font-size:12px!important;margin-top:-4px}
+@media(min-width:761px){.posts .story.pic{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);column-gap:20px;align-content:center}
+.posts .pic .photo{grid-row:1/span 6;margin:-18px 0 -18px -18px;aspect-ratio:auto;min-height:190px}.posts .pic .photo img{position:absolute;inset:0}}
+.story h3{font-size:19px;line-height:1.3;font-weight:600}.posts .story h3{font-size:22px}
+.story h3 a{color:var(--greenText);overflow-wrap:anywhere}.posts .story h3 a{color:#fff}
+.story p{overflow-wrap:anywhere;white-space:pre-line}
+.story small{color:var(--mute);font-size:14px}.posts .story small{color:#d9eee2}
+.try{background:var(--green2);border-radius:10px;padding:10px 12px;margin-top:auto;font-size:15px}
+.posts .ghost{border-color:rgba(255,255,255,.5)}.posts .danger{color:#fff}
+.more{margin-top:16px;background:var(--card)}
+textarea{width:100%;font:inherit;color:inherit;font-size:16px;padding:10px 12px;min-height:96px;resize:vertical;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
+#crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;color:var(--mute)}#crumbs:empty{display:none}
+.link{border:0;background:none;padding:6px 0;color:var(--greenText);font-weight:600;cursor:pointer;text-decoration:underline;text-align:left;overflow-wrap:anywhere}
+.sub{display:flex;align-items:center;gap:14px}
+.sub .link{font-size:18px;padding:2px 0}
+.scenic .sub svg{flex:none;width:34px;height:28px;fill:light-dark(#8fc3a6,#3f7a5c)}
+.empty{color:var(--mute);margin-top:16px;border-top:1px solid var(--line);padding-top:20px}
+
+dialog{border:0;border-radius:14px;padding:22px;width:min(520px,92vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog h2,#gate h2{font-size:22px;font-weight:800}
+label{display:block;font-weight:600;font-size:15px;margin:14px 0 4px}
+input,select{width:100%;font-size:16px;padding:10px 12px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
+.hint{font-size:14px;color:var(--mute);margin-top:4px}
+.remind{background:var(--green2);border-radius:10px;padding:10px 12px;margin-top:12px;font-size:15px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.err{color:var(--accText);font-size:15px;margin-top:12px}.err:empty{display:none}
+#gate{position:fixed;inset:0;background:#07422b;display:grid;place-items:center;padding:20px;z-index:10}
+#gate form{background:var(--card);border-radius:14px;padding:24px;width:min(420px,100%)}
+#gate p{color:var(--mute);margin-top:4px}
+
+@media(max-width:760px){
+ .folders{grid-template-columns:1fr 1fr;gap:26px 12px}
+ .folder{min-height:84px;padding:14px}
+ header .wrap{padding-top:10px}h1{padding-bottom:2px;width:100%}
+ [role=tab]{padding:8px 14px}
+ .open{padding:16px}
+ li{flex-direction:column;align-items:flex-start}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Parkside Recruiting Hub</h1>
+  <div role="tablist" aria-label="Hub sections">
+   <button role="tab" id="tab-home" aria-controls="panel-home">Home</button>
+   <button role="tab" id="tab-board" aria-controls="panel-board">Parking Lot</button>
+   <button role="tab" id="tab-folders" aria-controls="panel-folders">Recruiter Folders</button>
+  </div>
+ </div>
+</header>
+
+<section role="tabpanel" id="panel-home" class="scenic" aria-labelledby="tab-home">
+ <div class="scroll"><div class="wrap">
+  <p class="status" id="homeStatus" role="status"></p>
+  <div id="postsBlock" hidden>
+   <div class="head"><h2>Worth reading</h2><button class="btn" id="newPost" hidden>Post an article</button></div>
+   <div class="posts" id="posts"></div>
+  </div>
+  <div id="newsBlock" hidden>
+   <div class="head"><div><h2>Fresh recruiting ideas</h2><p class="sublede">How other colleges are reaching students, families and communities. New stories arrive every Monday.</p></div></div>
+   <div class="news" id="news"></div>
+   <button class="ghost more" id="moreNews" hidden>Show older stories</button>
+  </div>
+ </div></div>
+</section>
+
+<section role="tabpanel" id="panel-board" aria-labelledby="tab-board" hidden></section>
+
+<section role="tabpanel" id="panel-folders" class="scenic" aria-labelledby="tab-folders" hidden>
+ <svg class="scene" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <circle class="sun" cx="1130" cy="165" r="62"/>
+  <path class="h1" d="M0 420V215L20 219L40 224L60 228L80 232L100 235L120 238L140 241L160 242L180 243L200 244L220 244L240 243L260 242L280 241L300 240L320 238L340 236L360 235L380 234L400 232L420 232L440 231L460 231L480 231L500 231L520 231L540 232L560 232L580 232L600 232L620 232L640 232L660 231L680 229L700 227L720 225L740 222L760 218L780 214L800 210L820 206L840 202L860 197L880 193L900 190L920 186L940 183L960 181L980 179L1000 178L1020 178L1040 179L1060 180L1080 181L1100 183L1120 186L1140 188L1160 191L1180 194L1200 197L1220 200L1240 202L1260 204L1280 206L1300 208L1320 209L1340 209L1360 210L1380 210L1400 211L1420 211L1440 211L1460 211L1480 212L1500 213L1520 214L1540 216L1560 218L1580 220L1600 223V420ZM48 202l6 12h-2l6 17h-20l6 -17h-2zM75 209l5 11h-2l6 17h-19l6 -17h-2zM96 206l7 13h-2l7 20h-23l7 -20h-2zM112 206l7 15h-3l8 22h-26l8 -22h-3zM134 210l7 14h-3l8 21h-24l8 -21h-3zM156 219l6 11h-2l6 17h-20l6 -17h-2zM183 206l9 17h-3l9 26h-30l9 -26h-3zM202 218l6 12h-2l7 18h-21l7 -18h-2zM231 204l9 18h-4l10 27h-32l10 -27h-4zM252 214l7 14h-3l7 21h-24l7 -21h-3zM280 219l5 11h-2l6 16h-19l6 -16h-2zM301 213l6 13h-2l7 19h-22l7 -19h-2zM314 215l6 11h-2l6 17h-20l6 -17h-2zM628 195l9 17h-3l9 26h-30l9 -26h-3zM649 199l8 15h-3l8 23h-27l8 -23h-3zM678 201l7 14h-3l7 20h-24l7 -20h-3zM699 205l5 11h-2l6 16h-19l6 -16h-2zM715 200l6 12h-2l7 18h-21l7 -18h-2zM746 191l7 14h-3l8 21h-24l8 -21h-3zM763 185l8 15h-3l8 23h-27l8 -23h-3zM788 186l6 13h-2l7 19h-23l7 -19h-2zM1305 173l8 16h-3l9 24h-28l9 -24h-3zM1320 176l8 15h-3l8 23h-26l8 -23h-3zM1346 171l9 18h-3l10 26h-31l10 -26h-3zM1371 183l6 13h-2l7 19h-22l7 -19h-2zM1396 187l6 11h-2l6 17h-20l6 -17h-2zM1411 175l8 17h-3l9 25h-29l9 -25h-3zM1430 180l7 15h-3l8 22h-25l8 -22h-3zM1451 177l8 16h-3l9 24h-28l9 -24h-3zM1483 180l8 15h-3l8 23h-26l8 -23h-3zM1506 186l6 13h-2l7 20h-23l7 -20h-2zM1526 182l8 15h-3l8 23h-27l8 -23h-3zM1547 186l7 14h-3l8 21h-25l8 -21h-3zM1573 180l9 18h-4l10 27h-32l10 -27h-4z"/>
+  <path class="h2" d="M0 420V301L20 302L40 302L60 303L80 303L100 302L120 302L140 301L160 300L180 298L200 296L220 294L240 291L260 289L280 286L300 282L320 279L340 276L360 273L380 269L400 266L420 264L440 261L460 259L480 256L500 255L520 253L540 252L560 252L580 251L600 252L620 252L640 253L660 254L680 255L700 256L720 258L740 259L760 261L780 262L800 264L820 265L840 266L860 268L880 269L900 269L920 270L940 271L960 271L980 272L1000 272L1020 272L1040 273L1060 273L1080 273L1100 274L1120 275L1140 275L1160 277L1180 278L1200 279L1220 281L1240 283L1260 285L1280 287L1300 290L1320 292L1340 295L1360 297L1380 300L1400 302L1420 304L1440 306L1460 308L1480 309L1500 310L1520 311L1540 311L1560 311L1580 311L1600 310V420ZM13 241l14 27h-5l15 40h-46l15 -40h-5zM33 241l14 27h-5l15 41h-47l15 -41h-5zM70 232l16 31h-6l17 46h-54l17 -46h-6zM100 254l11 22h-4l12 32h-38l12 -32h-4zM120 241l14 27h-5l15 40h-47l15 -40h-5zM141 247l12 24h-5l13 36h-42l13 -36h-5zM171 256l10 20h-4l11 29h-34l11 -29h-4zM476 193l14 28h-6l16 42h-49l16 -42h-6zM506 207l11 21h-4l12 32h-37l12 -32h-4zM538 185l15 30h-6l16 44h-51l16 -44h-6zM562 198l12 24h-5l13 36h-42l13 -36h-5zM598 184l15 30h-6l16 44h-52l16 -44h-6zM631 186l15 30h-6l16 44h-51l16 -44h-6zM990 220l12 24h-5l13 35h-41l13 -35h-5zM1019 205l15 30h-6l16 44h-52l16 -44h-6zM1057 229l10 20h-4l11 30h-35l11 -30h-4zM1071 227l11 21h-4l12 31h-37l12 -31h-4zM1100 219l12 24h-5l13 36h-42l13 -36h-5zM1134 228l11 22h-4l12 32h-37l12 -32h-4zM1152 224l12 24h-5l13 35h-41l13 -35h-5zM1186 221l13 26h-5l14 38h-44l14 -38h-5zM1223 220l14 27h-5l15 40h-47l15 -40h-5zM1492 251l13 26h-5l14 39h-45l14 -39h-5zM1518 270l9 19h-4l10 28h-32l10 -28h-4zM1545 247l14 28h-6l16 42h-49l16 -42h-6zM1569 247l15 29h-6l16 43h-50l16 -43h-6zM1586 259l12 23h-5l13 35h-40l13 -35h-5z"/>
+  <path class="h3" d="M0 420V332L20 332L40 331L60 331L80 330L100 330L120 329L140 329L160 329L180 329L200 329L220 329L240 329L260 329L280 329L300 329L320 329L340 330L360 330L380 331L400 331L420 332L440 333L460 334L480 334L500 335L520 336L540 337L560 338L580 339L600 340L620 341L640 342L660 343L680 344L700 345L720 346L740 347L760 348L780 349L800 350L820 351L840 352L860 353L880 354L900 355L920 356L940 357L960 357L980 358L1000 358L1020 359L1040 359L1060 360L1080 360L1100 360L1120 360L1140 360L1160 360L1180 360L1200 360L1220 360L1240 360L1260 360L1280 359L1300 359L1320 358L1340 358L1360 357L1380 356L1400 356L1420 355L1440 354L1460 353L1480 352L1500 351L1520 350L1540 349L1560 348L1580 347L1600 346V420ZM20 232l22 44h-9l24 65h-75l24 -65h-9zM57 262l15 30h-6l17 45h-53l17 -45h-6zM99 256l17 33h-7l18 48h-56l18 -48h-7zM140 261l15 30h-6l17 45h-52l17 -45h-6zM171 255l16 32h-7l18 48h-56l18 -48h-7zM211 244l19 37h-8l21 55h-64l21 -55h-8zM697 232l25 49h-10l27 73h-85l27 -73h-10zM747 275l16 32h-7l18 48h-56l18 -48h-7zM776 265l19 37h-8l20 55h-64l20 -55h-8zM1345 286l16 32h-6l17 47h-55l17 -47h-6zM1393 236l26 52h-11l29 77h-89l29 -77h-11zM1422 263l20 40h-8l22 59h-69l22 -59h-8zM1450 283l16 31h-6l17 46h-54l17 -46h-6zM1493 272l18 35h-7l19 52h-60l19 -52h-7zM1541 275l17 33h-7l18 48h-56l18 -48h-7zM1560 231l26 51h-11l28 75h-88l28 -75h-11z"/>
+ </svg>
+ <div class="scroll"><div class="wrap">
+  <div class="folders" id="folders" role="group" aria-label="Choose a folder"></div>
+  <div class="open">
+   <div class="head"><div><nav id="crumbs" aria-label="Folder path"></nav><h2 id="folderName" tabindex="-1"></h2></div><div class="acts"><button class="ghost" id="newSub">New subfolder</button><button class="btn" id="addBtn">Add a document</button></div></div>
+   <p class="status" id="status" role="status"></p>
+   <div id="docs"></div>
+  </div>
+ </div></div>
+</section>
+
+<div id="gate" hidden><form id="gateForm" autocomplete="off">
+ <h2>Team passcode</h2><p>Enter the code Zach shared with the recruiting team. It's the same one the Parking Lot uses.</p>
+ <label for="code">Passcode</label><input type="text" id="code" autocapitalize="off" spellcheck="false" required>
+ <p class="err" id="gateErr" role="alert"></p>
+ <div class="row"><button class="btn">Open the hub</button></div>
+</form></div>
+
+<dialog id="docDialog" aria-labelledby="docHeading"><form id="docForm" autocomplete="off">
+ <h2 id="docHeading"></h2>
+ <p class="remind">Please don't add anything with student names or other private information.</p>
+ <label for="dTitle">Document name</label><input type="text" id="dTitle" maxlength="140" required>
+ <label for="dUrl">Link to the document</label><input type="text" id="dUrl" inputmode="url" maxlength="2000" required aria-describedby="dUrlHint">
+ <p class="hint" id="dUrlHint">In OneDrive, SharePoint or Google Drive, choose Share, copy the link, and paste it here.</p>
+ <label for="dNote">Note (optional)</label><input type="text" id="dNote" maxlength="300">
+ <label for="dParent">Folder</label><select id="dParent"></select>
+ <label for="dName">Your name</label><input type="text" id="dName" maxlength="40" required>
+ <p class="err" id="docErr" role="alert"></p>
+ <div class="row"><button class="btn" id="dSave">Save</button><button class="ghost" type="button" id="dCancel">Cancel</button></div>
+</form></dialog>
+
+<dialog id="postDialog" aria-labelledby="postHeading"><form id="postForm" autocomplete="off">
+ <h2 id="postHeading"></h2>
+ <label for="pTitle">Headline</label><input type="text" id="pTitle" maxlength="200" required>
+ <label for="pUrl">Link to the article</label><input type="text" id="pUrl" inputmode="url" maxlength="2000" required>
+ <label for="pImage">Photo link (optional)</label><input type="text" id="pImage" inputmode="url" maxlength="2000" aria-describedby="pImageHint">
+ <p class="hint" id="pImageHint">Right-click a photo in the article, choose Copy image address, and paste it here.</p>
+ <label for="pNote">Why it matters to the team (optional)</label><textarea id="pNote" maxlength="1000"></textarea>
+ <p class="err" id="postErr" role="alert"></p>
+ <div class="row"><button class="btn" id="pSave">Post</button><button class="ghost" type="button" id="pCancel">Cancel</button></div>
+</form></dialog>
+
+<dialog id="subDialog" aria-labelledby="subHeading"><form id="subForm" autocomplete="off">
+ <h2 id="subHeading"></h2>
+ <label for="sTitle">Subfolder name</label><input type="text" id="sTitle" maxlength="80" required>
+ <p class="err" id="subErr" role="alert"></p>
+ <div class="row"><button class="btn" id="sSave">Save</button><button class="ghost" type="button" id="sCancel">Cancel</button></div>
+</form></dialog>
+
+<script>
+{
+// To add a recruiter, add a line here. Keep an id the same once documents are saved under it.
+const FOLDERS=[
+ {id:"jack",name:"Jack"},
+ {id:"amina",name:"Amina"},
+ {id:"ruby",name:"Ruby"},
+ {id:"antonio",name:"Antonio"}];
+// The live parking lot page, shown as it is inside the first tab.
+const BOARD_URL="../";
+// Same Firebase project and passcode as the parking lot. Documents are kept in their own "hubdocs" collection.
+const FIREBASE_CONFIG={
+  apiKey:"AIzaSyAjxcuQqOrMDEm8YFcVLtuqMor10PhBvRU",
+  authDomain:"parkside-ideas-f1391.firebaseapp.com",
+  projectId:"parkside-ideas-f1391",
+  appId:"1:657068911540:web:db83c0378322fcdec7a0e1"
+};
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get:k=>{try{return localStorage.getItem(k)||""}catch{return""}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}},del:k=>{try{localStorage.removeItem(k)}catch{}}};
+const isAdmin=location.hash==="#admin";
+let db=null,code="",docs=[],loaded=false,editing=null,confirming=null,sub=null,editingSub=null,unsub=()=>{},slowTimer;
+let folder=FOLDERS.find(f=>f.id===store.get("hub-folder"))||FOLDERS[0];
+const col=()=>db.collection("boards/"+code+"/hubdocs");
+const say=t=>{$("status").textContent=t};
+const sayAll=t=>{say(t);$("homeStatus").textContent=t};
+// Adding #admin to the address of a page that is already open doesn't reload it by itself.
+addEventListener("hashchange",()=>{if((location.hash==="#admin")!==isAdmin)location.reload()});
+
+/* Tabs */
+const TABS=["home","board","folders"];
+function showTab(t,focus){
+ TABS.forEach(x=>{const on=x===t,b=$("tab-"+x);b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1;$("panel-"+x).hidden=!on;if(on&&focus)b.focus()});
+ if(!isAdmin)history.replaceState(null,"",t==="home"?location.pathname+location.search:"#"+t);
+}
+TABS.forEach((t,i)=>{
+ $("tab-"+t).addEventListener("click",()=>showTab(t));
+ $("tab-"+t).addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();showTab(TABS[(i+(e.key==="ArrowRight"?1:TABS.length-1))%TABS.length],true)}});
+});
+
+/* Folders */
+function safeUrl(raw){
+ let s=raw.trim();if(!s)return null;
+ if(!/^[a-z][a-z0-9+.-]*:/i.test(s))s="https://"+s;
+ try{const u=new URL(s);return /^https?:$/.test(u.protocol)&&u.hostname.includes(".")?u.href:null}catch{return null}
+}
+const when=ms=>ms?new Date(ms).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}):"";
+// The hubdocs collection holds documents, subfolders and home page articles.
+// Subfolders are marked kind:"folder". "parent" is the subfolder an item is in, or "" for the top.
+const isFolder=d=>d.kind==="folder";
+const byId=id=>docs.find(d=>d.id===id);
+const subById=id=>{const d=id?byId(id):null;return d&&isFolder(d)&&d.folder===folder.id?d:null};
+const parentOf=d=>subById(d.parent)?.id||"";
+const inside=id=>docs.filter(d=>d.folder===folder.id&&parentOf(d)===id);
+function pathTo(id){const path=[],seen=new Set();for(let d=subById(id);d&&!seen.has(d.id);d=subById(d.parent)){seen.add(d.id);path.unshift(d)}return path}
+const plural=(n,w)=>n+" "+w+(n===1?"":"s");
+const byTitle=(a,b)=>String(a.title).localeCompare(String(b.title),undefined,{numeric:true});
+function acts(d,edit){return `<div class="acts">${confirming===d.id
+ ?`<button class="ghost danger" data-a="yes">Remove it</button><button class="ghost" data-a="no">Keep it</button>`
+ :`<button class="ghost" data-a="edit" aria-label="${edit} ${esc(d.title)}">${edit}</button><button class="ghost" data-a="ask" aria-label="Remove ${esc(d.title)}">Remove</button>`}</div>`}
+function subRow(d){
+ const items=inside(d.id),subs=items.filter(isFolder).length,n=items.length-subs;
+ return `<li data-id="${esc(d.id)}"><div class="sub"><svg viewBox="0 0 34 28" aria-hidden="true"><path d="M0 4a3 3 0 0 1 3-3h10l4 4h14a3 3 0 0 1 3 3v17a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3z"/></svg><div><button class="link" data-a="open">${esc(d.title)}</button><small>${plural(n,"document")}${subs?", "+plural(subs,"subfolder"):""}</small></div></div>${acts(d,"Rename")}</li>`}
+function docRow(d){
+ const url=safeUrl(String(d.url||""));
+ return `<li data-id="${esc(d.id)}"><div>${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(d.title)}</a>`:`<b>${esc(d.title)}</b>`}${d.note?`<p>${esc(d.note)}</p>`:""}<small>Added by ${esc(d.byName||"Someone")}${d.at?", "+when(d.at):""}</small></div>${acts(d,"Edit")}</li>`}
+function render(){
+ if(loaded&&sub&&!subById(sub))sub=null;
+ renderHome();
+ $("folders").innerHTML=FOLDERS.map(f=>{const n=docs.filter(d=>d.folder===f.id&&!isFolder(d)).length;
+  return `<button class="folder" data-f="${f.id}" aria-pressed="${f===folder}"><b>${esc(f.name)}</b><span>${loaded?plural(n,"document"):"&nbsp;"}</span></button>`}).join("");
+ const path=pathTo(sub),here=path[path.length-1];
+ $("folderName").textContent=here?here.title:folder.name;
+ $("crumbs").innerHTML=here?[{id:"",title:folder.name},...path.slice(0,-1)].map(d=>`<button class="link" data-go="${esc(d.id)}">${esc(d.title)}</button><span aria-hidden="true">/</span>`).join(""):"";
+ $("addBtn").disabled=$("newSub").disabled=!loaded;
+ const items=inside(sub||""),subs=items.filter(isFolder).sort(byTitle),files=items.filter(d=>!isFolder(d)).sort((a,b)=>(b.at||0)-(a.at||0));
+ $("docs").innerHTML=!loaded?"":items.length?"<ul>"+subs.map(subRow).join("")+files.map(docRow).join("")+"</ul>"
+  :`<p class="empty">${here?"This subfolder is empty.":`Nothing in ${esc(folder.name)}'s folder yet.`} Choose “Add a document” to link the first one.</p>`;
+}
+/* Home: posted articles (kind:"post") and the weekly stories (kind:"news") */
+let shown=6;
+const SCENE=document.querySelector(".scene").outerHTML;
+$("panel-home").addEventListener("error",e=>{if(e.target.matches?.(".photo img")){e.target.closest(".story").querySelector(".credit")?.remove();e.target.remove()}},true);
+function storyCard(d){
+ const url=safeUrl(String(d.url||"")),src=d.source||(url?new URL(url).hostname.replace(/^www\./,""):"");
+ // "date" is a plain YYYY-MM-DD publication date, so read it as local time.
+ const day=d.kind==="post"?"Posted "+when(d.at):d.date?when(new Date(d.date+"T12:00").getTime()):"";
+ // Photos load from the publisher's own site. News without one, or whose photo is gone, shows the hills drawing instead.
+ const img=safeUrl(String(d.image||"")),pic=img||d.kind==="news";
+ return `<article class="story${pic?" pic":""}" data-id="${esc(d.id)}">${pic?`<div class="photo">${SCENE}${img?`<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:""}</div>`:""}<small>${esc([src,day].filter(Boolean).join(", "))}</small><h3>${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(d.title)}</a>`:esc(d.title)}</h3>${d.note?`<p>${esc(d.note)}</p>`:""}${img&&d.credit?`<small class="credit">Photo: ${esc(d.credit)}</small>`:""}${d.idea?`<p class="try"><b>For Parkside:</b> ${esc(d.idea)}</p>`:""}${isAdmin?acts(d,"Edit"):""}</article>`}
+function renderHome(){
+ const posts=docs.filter(d=>d.kind==="post").sort((a,b)=>(b.at||0)-(a.at||0));
+ const news=docs.filter(d=>d.kind==="news").sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
+ $("newPost").hidden=!isAdmin;$("postsBlock").hidden=!loaded||!(posts.length||isAdmin);$("newsBlock").hidden=!loaded;
+ $("posts").innerHTML=posts.map(storyCard).join("")||'<p class="sublede">Nothing posted yet. Your articles will show here, above the news, for the whole team.</p>';
+ $("news").innerHTML=news.slice(0,shown).map(storyCard).join("")||'<p class="sublede">No stories yet.</p>';
+ $("moreNews").hidden=news.length<=shown;
+}
+$("moreNews").addEventListener("click",()=>{shown+=6;renderHome()});
+$("panel-home").addEventListener("click",async e=>{const b=e.target.closest("[data-a]");if(!b)return;
+ const id=b.closest("[data-id]").dataset.id,d=byId(id),a=b.dataset.a;if(!d)return;
+ if(a==="edit")return openPost(d);
+ if(a==="yes"){try{await col().doc(id).delete();$("homeStatus").textContent=""}catch{$("homeStatus").textContent="That didn't get removed. Check your connection and try again."}}
+ confirming=a==="ask"?id:null;renderHome();
+ $("panel-home").querySelector(`[data-id="${CSS.escape(id)}"] [data-a="${a==="ask"?"yes":"ask"}"]`)?.focus();
+});
+let editingPost=null;
+function openPost(d){
+ editingPost=d||null;$("postHeading").textContent=d?"Edit article":"Post an article";$("pSave").textContent=d?"Save":"Post";
+ $("pTitle").value=d?.title||"";$("pUrl").value=d?.url||"";$("pNote").value=d?.note||"";$("pImage").value=d?.image||"";$("postErr").textContent="";
+ $("postDialog").showModal();$("pTitle").focus();
+}
+$("newPost").addEventListener("click",()=>openPost());
+$("pCancel").addEventListener("click",()=>$("postDialog").close());
+$("postForm").addEventListener("submit",async e=>{e.preventDefault();
+ const title=$("pTitle").value.trim(),url=safeUrl($("pUrl").value),note=$("pNote").value.trim();
+ if(!title){$("postErr").textContent="Add a headline.";return}
+ if(!url){$("postErr").textContent="That doesn't look like a web link. Copy the article's address and paste it again.";$("pUrl").focus();return}
+ const image=$("pImage").value.trim()?safeUrl($("pImage").value):"";
+ if(image===null){$("postErr").textContent="That photo link doesn't look right. Copy the image address again, or leave it empty.";$("pImage").focus();return}
+ $("pSave").disabled=true;$("postErr").textContent="";
+ try{
+  if(editingPost)await col().doc(editingPost.id).update({title,url,note,image});
+  else await col().add({kind:"post",title,url,note,image,at:Date.now()});
+  $("postDialog").close();
+ }catch{$("postErr").textContent="That didn't save. Check your connection and try again."}
+ $("pSave").disabled=false;
+});
+
+function goTo(id){sub=id||null;confirming=null;say("");render();$("folderName").focus()}
+$("folders").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;
+ folder=FOLDERS.find(f=>f.id===b.dataset.f);sub=null;confirming=null;if(loaded)say("");store.set("hub-folder",folder.id);render();
+ $("folders").querySelector(`[data-f="${folder.id}"]`).focus()});
+$("crumbs").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)goTo(b.dataset.go)});
+$("docs").addEventListener("click",async e=>{const b=e.target.closest("[data-a]");if(!b)return;
+ const id=b.closest("li").dataset.id,d=byId(id),a=b.dataset.a;if(!d)return;
+ if(a==="open")return goTo(id);
+ if(a==="edit")return isFolder(d)?openSub(d):openDialog(d);
+ // Only empty subfolders can go, so nothing inside is ever lost by accident.
+ if((a==="ask"||a==="yes")&&isFolder(d)&&inside(id).length){confirming=null;render();say(`“${d.title}” still has things in it. Move or remove them first.`);return}
+ if(a==="yes"){try{await col().doc(id).delete();say(isFolder(d)?"Subfolder removed.":"Removed from the folder. The original file wasn't touched.")}catch{say("That didn't get removed. Check your connection and try again.")}}
+ confirming=a==="ask"?id:null;render();
+ $("docs").querySelector(`[data-id="${CSS.escape(id)}"] [data-a="${a==="ask"?"yes":"ask"}"]`)?.focus();
+});
+
+/* Subfolders */
+function openSub(d){
+ editingSub=d||null;$("subHeading").textContent=d?"Rename subfolder":`New subfolder in ${sub?subById(sub).title:folder.name}`;
+ $("sTitle").value=d?.title||"";$("subErr").textContent="";$("subDialog").showModal();$("sTitle").focus();
+}
+$("newSub").addEventListener("click",()=>openSub());
+$("sCancel").addEventListener("click",()=>$("subDialog").close());
+$("subForm").addEventListener("submit",async e=>{e.preventDefault();
+ const title=$("sTitle").value.trim();if(!title){$("subErr").textContent="Give the subfolder a name.";return}
+ const parent=editingSub?parentOf(editingSub):sub||"";
+ if(inside(parent).some(d=>isFolder(d)&&d.id!==editingSub?.id&&d.title.toLowerCase()===title.toLowerCase())){$("subErr").textContent="There's already a subfolder with that name here.";return}
+ $("sSave").disabled=true;$("subErr").textContent="";
+ try{
+  if(editingSub)await col().doc(editingSub.id).update({title});
+  else await col().add({kind:"folder",folder:folder.id,parent,title,at:Date.now()});
+  say("");$("subDialog").close();
+ }catch{$("subErr").textContent="That didn't save. Check your connection and try again."}
+ $("sSave").disabled=false;
+});
+
+/* Add and edit */
+function openDialog(d){
+ editing=d||null;$("docHeading").textContent=d?"Edit document":`Add to ${sub?subById(sub).title:folder.name+"'s folder"}`;
+ $("dTitle").value=d?.title||"";$("dUrl").value=d?.url||"";$("dNote").value=d?.note||"";
+ $("dName").value=d?.byName||store.get("pl-name");$("docErr").textContent="";
+ const all=docs.filter(x=>isFolder(x)&&x.folder===folder.id).map(x=>({id:x.id,title:[folder.name,...pathTo(x.id).map(y=>y.title)].join(" / ")})).sort(byTitle);
+ $("dParent").innerHTML=[{id:"",title:folder.name},...all].map(x=>`<option value="${esc(x.id)}">${esc(x.title)}</option>`).join("");
+ $("dParent").value=d?parentOf(d):sub||"";
+ $("docDialog").showModal();$("dTitle").focus();
+}
+$("addBtn").addEventListener("click",()=>openDialog());
+$("dCancel").addEventListener("click",()=>$("docDialog").close());
+$("docForm").addEventListener("submit",async e=>{e.preventDefault();
+ const title=$("dTitle").value.trim(),byName=$("dName").value.trim(),url=safeUrl($("dUrl").value);
+ if(!title||!byName){$("docErr").textContent="Fill in the document name and your name.";return}
+ if(!url){$("docErr").textContent="That doesn't look like a web link. Copy the share link and paste it again.";$("dUrl").focus();return}
+ const data={title,url,note:$("dNote").value.trim(),byName,parent:$("dParent").value};
+ $("dSave").disabled=true;$("docErr").textContent="";
+ try{
+  if(editing)await col().doc(editing.id).update(data);
+  else{await col().add({...data,folder:folder.id,at:Date.now()});store.set("pl-name",byName)}
+  say("");$("docDialog").close();
+ }catch{$("docErr").textContent="That didn't save. Check your connection and try again."}
+ $("dSave").disabled=false;
+});
+
+/* Passcode. It is stored under the same key as the parking lot, so one entry opens both. */
+function lock(msg){
+ clearTimeout(slowTimer);unsub();unsub=()=>{};code="";docs=[];loaded=false;store.del("pl-code");render();
+ for(const x of ["docDialog","subDialog","postDialog"])if($(x).open)$(x).close();
+ $("panel-board").replaceChildren();$("gateErr").textContent=msg;$("gate").hidden=false;$("code").focus();
+}
+function open(c){
+ unsub();code=c;docs=[];loaded=false;$("gate").hidden=true;render();
+ const f=document.createElement("iframe");f.title="Recruitment Ideas Parking Lot";f.src=BOARD_URL+(isAdmin?"#admin":"");
+ $("panel-board").replaceChildren(f);
+ sayAll("Loading documents…");clearTimeout(slowTimer);
+ slowTimer=setTimeout(()=>sayAll("Can't reach the folders yet. They'll appear as soon as you're connected."),10000);
+ unsub=col().onSnapshot({includeMetadataChanges:true},s=>{
+  docs=s.docs.map(d=>({id:d.id,...d.data()}));
+  if(!s.metadata.fromCache&&!loaded){clearTimeout(slowTimer);loaded=true;sayAll("")}
+  render();
+ },async err=>{
+  clearTimeout(slowTimer);
+  if(err.code!=="permission-denied"){sayAll("The folders couldn't load. Refresh to try again.");return}
+  // A right passcode can still be refused here if the database rules don't list hubdocs yet.
+  try{await db.collection("boards/"+c+"/ideas").limit(1).get();sayAll("The folders aren't switched on in the database yet. Ask Zach to publish the updated rules.")}
+  catch(e){if(e.code==="permission-denied")lock("That passcode didn't work. Try again.");else sayAll("The folders couldn't load. Refresh to try again.")}
+ });
+}
+$("gateForm").addEventListener("submit",e=>{e.preventDefault();
+ const c=$("code").value.trim().toLowerCase().replace(/[^a-z0-9-]/g,"");if(!c)return;
+ store.set("pl-code",c);$("gateErr").textContent="";open(c)});
+// The embedded parking lot has its own passcode screen; follow it if the code changes there.
+addEventListener("storage",e=>{if(e.key!=="pl-code"||(e.newValue||"")===code)return;
+ if(e.newValue)open(e.newValue);else if(code)lock("That passcode didn't work. Try again.")});
+
+// Both tabs share one drawing of the hills.
+$("panel-home").prepend(document.querySelector(".scene").cloneNode(true));
+render();showTab(TABS.find(t=>location.hash==="#"+t)||"home");
+if(!window.firebase)sayAll("The folders couldn't load. Refresh to try again.");
+else{
+ firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore();
+ const saved=store.get("pl-code");
+ if(saved)open(saved);else{$("gate").hidden=false;$("code").focus()}
+}
+}
+</script>
+</body>
+</html>
