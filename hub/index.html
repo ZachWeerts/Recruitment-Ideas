@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Parkside Recruiting Hub</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f7f4,#101613);--card:light-dark(#fff,#18211c);--ink:light-dark(#14201a,#e9efe9);--mute:light-dark(#5b6a61,#9fb0a5);
+--line:light-dark(#d5ddd6,#2a3830);--green:#0a5c3c;--greenText:light-dark(#0a5c3c,#7fd1a6);--green2:light-dark(#dcece3,#1d3a2b);--acc:#c93a18;--accText:light-dark(#b83312,#ff9479)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;display:flex;flex-direction:column}
+button,input{font:inherit;color:inherit}
+h1,h2,h3,p{margin:0}
+:focus-visible{outline:3px solid #ff5a36;outline-offset:2px}
+.wrap{width:100%;max-width:1240px;margin:0 auto;padding:0 20px}
+
+header{background:#07422b;color:#fff;flex:none}
+header .wrap{display:flex;align-items:flex-end;gap:8px 32px;flex-wrap:wrap;padding-top:14px}
+h1{font-size:20px;font-weight:800;line-height:1.2;padding-bottom:14px}
+[role=tablist]{display:flex;gap:4px}
+[role=tab]{border:0;background:transparent;color:#d9eee2;font-weight:600;padding:10px 18px;min-height:46px;border-radius:10px 10px 0 0;cursor:pointer}
+[role=tab]:hover{background:rgba(255,255,255,.1)}
+[role=tab][aria-selected=true]{background:var(--bg);color:var(--ink)}
+#tab-board[aria-selected=true]{background:var(--green);color:#fff}
+
+#panel-board{flex:1;display:flex;min-height:0}
+#panel-board iframe{flex:1;width:100%;height:100%;border:0;display:block}
+#panel-folders{flex:1;overflow:auto;padding:28px 0 60px}
+
+.folders{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding-top:12px}
+.folder{position:relative;border:0;border-radius:0 12px 12px 12px;background:var(--green2);padding:20px 18px;min-height:104px;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end}
+.folder::before{content:"";position:absolute;left:0;top:-12px;width:46%;height:13px;border-radius:9px 9px 0 0;background:inherit}
+.folder b{font-size:22px;font-weight:800;line-height:1.2}
+.folder span{color:var(--mute);font-size:14px}
+.folder[aria-pressed=true]{background:var(--green);color:#fff}
+.folder[aria-pressed=true] span{color:#d9eee2}
+
+.open{margin-top:24px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:22px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.head h2{font-size:26px;font-weight:800;line-height:1.2}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:10px 18px;min-height:44px;font-weight:600;cursor:pointer}
+.btn:disabled{opacity:.55;cursor:default}
+.ghost{background:transparent;border:1.5px solid var(--line);border-radius:10px;padding:7px 13px;min-height:44px;cursor:pointer}
+.danger{color:var(--accText);font-weight:600}
+.status{color:var(--mute);margin-top:12px}.status:empty{display:none}
+ul{list-style:none;margin:16px 0 0;padding:0}
+li{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:14px 0}
+li:last-child{padding-bottom:0}
+li a{color:var(--greenText);font-weight:600;font-size:18px;overflow-wrap:anywhere;display:inline-block;padding:2px 0}
+li p{overflow-wrap:anywhere}
+li small{display:block;color:var(--mute);font-size:14px}
+.acts{display:flex;gap:8px;flex:none}
+.empty{color:var(--mute);margin-top:16px;border-top:1px solid var(--line);padding-top:20px}
+
+dialog{border:0;border-radius:14px;padding:22px;width:min(520px,92vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog h2,#gate h2{font-size:22px;font-weight:800}
+label{display:block;font-weight:600;font-size:15px;margin:14px 0 4px}
+input{width:100%;font-size:16px;padding:10px 12px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
+.hint{font-size:14px;color:var(--mute);margin-top:4px}
+.remind{background:var(--green2);border-radius:10px;padding:10px 12px;margin-top:12px;font-size:15px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.err{color:var(--accText);font-size:15px;margin-top:12px}.err:empty{display:none}
+#gate{position:fixed;inset:0;background:#07422b;display:grid;place-items:center;padding:20px;z-index:10}
+#gate form{background:var(--card);border-radius:14px;padding:24px;width:min(420px,100%)}
+#gate p{color:var(--mute);margin-top:4px}
+
+@media(max-width:760px){
+ .folders{grid-template-columns:1fr 1fr;gap:26px 12px}
+ .folder{min-height:84px;padding:14px}
+ header .wrap{padding-top:10px}h1{padding-bottom:2px;width:100%}
+ [role=tab]{padding:8px 14px}
+ .open{padding:16px}
+ li{flex-direction:column;align-items:flex-start}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Parkside Recruiting Hub</h1>
+  <div role="tablist" aria-label="Hub sections">
+   <button role="tab" id="tab-board" aria-controls="panel-board">Parking Lot</button>
+   <button role="tab" id="tab-folders" aria-controls="panel-folders">Recruiter Folders</button>
+  </div>
+ </div>
+</header>
+
+<section role="tabpanel" id="panel-board" aria-labelledby="tab-board"></section>
+
+<section role="tabpanel" id="panel-folders" aria-labelledby="tab-folders" hidden>
+ <div class="wrap">
+  <div class="folders" id="folders" role="group" aria-label="Choose a folder"></div>
+  <div class="open">
+   <div class="head"><h2 id="folderName"></h2><button class="btn" id="addBtn">Add a document</button></div>
+   <p class="status" id="status" role="status"></p>
+   <div id="docs"></div>
+  </div>
+ </div>
+</section>
+
+<div id="gate" hidden><form id="gateForm" autocomplete="off">
+ <h2>Team passcode</h2><p>Enter the code Zach shared with the recruiting team. It's the same one the Parking Lot uses.</p>
+ <label for="code">Passcode</label><input type="text" id="code" autocapitalize="off" spellcheck="false" required>
+ <p class="err" id="gateErr" role="alert"></p>
+ <div class="row"><button class="btn">Open the hub</button></div>
+</form></div>
+
+<dialog id="docDialog" aria-labelledby="docHeading"><form id="docForm" autocomplete="off">
+ <h2 id="docHeading"></h2>
+ <p class="remind">Please don't add anything with student names or other private information.</p>
+ <label for="dTitle">Document name</label><input type="text" id="dTitle" maxlength="140" required>
+ <label for="dUrl">Link to the document</label><input type="text" id="dUrl" inputmode="url" maxlength="2000" required aria-describedby="dUrlHint">
+ <p class="hint" id="dUrlHint">In OneDrive, SharePoint or Google Drive, choose Share, copy the link, and paste it here.</p>
+ <label for="dNote">Note (optional)</label><input type="text" id="dNote" maxlength="300">
+ <label for="dName">Your name</label><input type="text" id="dName" maxlength="40" required>
+ <p class="err" id="docErr" role="alert"></p>
+ <div class="row"><button class="btn" id="dSave">Save</button><button class="ghost" type="button" id="dCancel">Cancel</button></div>
+</form></dialog>
+
+<script>
+{
+// To add a recruiter, add a line here. Keep an id the same once documents are saved under it.
+const FOLDERS=[
+ {id:"jack",name:"Jack"},
+ {id:"amina",name:"Amina"},
+ {id:"ruby",name:"Ruby"},
+ {id:"antonio",name:"Antonio"}];
+// The live parking lot page, shown as it is inside the first tab.
+const BOARD_URL="../";
+// Same Firebase project and passcode as the parking lot. Documents are kept in their own "hubdocs" collection.
+const FIREBASE_CONFIG={
+  apiKey:"AIzaSyAjxcuQqOrMDEm8YFcVLtuqMor10PhBvRU",
+  authDomain:"parkside-ideas-f1391.firebaseapp.com",
+  projectId:"parkside-ideas-f1391",
+  appId:"1:657068911540:web:db83c0378322fcdec7a0e1"
+};
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get:k=>{try{return localStorage.getItem(k)||""}catch{return""}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}},del:k=>{try{localStorage.removeItem(k)}catch{}}};
+const isAdmin=location.hash==="#admin";
+let db=null,code="",docs=[],loaded=false,editing=null,confirming=null,unsub=()=>{},slowTimer;
+let folder=FOLDERS.find(f=>f.id===store.get("hub-folder"))||FOLDERS[0];
+const col=()=>db.collection("boards/"+code+"/hubdocs");
+const say=t=>{$("status").textContent=t};
+
+/* Tabs */
+const TABS=["board","folders"];
+function showTab(t,focus){
+ TABS.forEach(x=>{const on=x===t,b=$("tab-"+x);b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1;$("panel-"+x).hidden=!on;if(on&&focus)b.focus()});
+ if(!isAdmin)history.replaceState(null,"",t==="folders"?"#folders":location.pathname+location.search);
+}
+TABS.forEach((t,i)=>{
+ $("tab-"+t).addEventListener("click",()=>showTab(t));
+ $("tab-"+t).addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();showTab(TABS[1-i],true)}});
+});
+
+/* Folders */
+function safeUrl(raw){
+ let s=raw.trim();if(!s)return null;
+ if(!/^[a-z][a-z0-9+.-]*:/i.test(s))s="https://"+s;
+ try{const u=new URL(s);return /^https?:$/.test(u.protocol)&&u.hostname.includes(".")?u.href:null}catch{return null}
+}
+const when=ms=>ms?new Date(ms).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}):"";
+function render(){
+ $("folders").innerHTML=FOLDERS.map(f=>{const n=docs.filter(d=>d.folder===f.id).length;
+  return `<button class="folder" data-f="${f.id}" aria-pressed="${f===folder}"><b>${esc(f.name)}</b><span>${loaded?n+(n===1?" document":" documents"):"&nbsp;"}</span></button>`}).join("");
+ $("folderName").textContent=folder.name;
+ $("addBtn").disabled=!loaded;
+ const mine=docs.filter(d=>d.folder===folder.id).sort((a,b)=>(b.at||0)-(a.at||0));
+ $("docs").innerHTML=!loaded?"":mine.length?"<ul>"+mine.map(d=>{const url=safeUrl(String(d.url||""));return `<li data-id="${esc(d.id)}"><div>${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(d.title)}</a>`:`<b>${esc(d.title)}</b>`}${d.note?`<p>${esc(d.note)}</p>`:""}<small>Added by ${esc(d.byName||"Someone")}${d.at?", "+when(d.at):""}</small></div><div class="acts">${confirming===d.id
+  ?`<button class="ghost danger" data-a="yes">Remove it</button><button class="ghost" data-a="no">Keep it</button>`
+  :`<button class="ghost" data-a="edit" aria-label="Edit ${esc(d.title)}">Edit</button><button class="ghost" data-a="ask" aria-label="Remove ${esc(d.title)}">Remove</button>`}</div></li>`}).join("")+"</ul>"
+  :`<p class="empty">Nothing in ${esc(folder.name)}'s folder yet. Choose “Add a document” to link the first one.</p>`;
+}
+$("folders").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;
+ folder=FOLDERS.find(f=>f.id===b.dataset.f);confirming=null;store.set("hub-folder",folder.id);render();
+ $("folders").querySelector(`[data-f="${folder.id}"]`).focus()});
+$("docs").addEventListener("click",async e=>{const b=e.target.closest("[data-a]");if(!b)return;
+ const id=b.closest("li").dataset.id,a=b.dataset.a;
+ if(a==="edit")return openDialog(docs.find(d=>d.id===id));
+ if(a==="yes"){try{await col().doc(id).delete();say("Removed from the folder. The original file wasn't touched.")}catch{say("That didn't get removed. Check your connection and try again.")}}
+ confirming=a==="ask"?id:null;render();
+ $("docs").querySelector(`[data-id="${CSS.escape(id)}"] [data-a="${a==="ask"?"yes":"ask"}"]`)?.focus();
+});
+
+/* Add and edit */
+function openDialog(d){
+ editing=d||null;$("docHeading").textContent=d?"Edit document":`Add to ${folder.name}'s folder`;
+ $("dTitle").value=d?.title||"";$("dUrl").value=d?.url||"";$("dNote").value=d?.note||"";
+ $("dName").value=d?.byName||store.get("pl-name");$("docErr").textContent="";
+ $("docDialog").showModal();$("dTitle").focus();
+}
+$("addBtn").addEventListener("click",()=>openDialog());
+$("dCancel").addEventListener("click",()=>$("docDialog").close());
+$("docForm").addEventListener("submit",async e=>{e.preventDefault();
+ const title=$("dTitle").value.trim(),byName=$("dName").value.trim(),url=safeUrl($("dUrl").value);
+ if(!title||!byName){$("docErr").textContent="Fill in the document name and your name.";return}
+ if(!url){$("docErr").textContent="That doesn't look like a web link. Copy the share link and paste it again.";$("dUrl").focus();return}
+ const data={title,url,note:$("dNote").value.trim(),byName};
+ $("dSave").disabled=true;$("docErr").textContent="";
+ try{
+  if(editing)await col().doc(editing.id).update(data);
+  else{await col().add({...data,folder:folder.id,at:Date.now()});store.set("pl-name",byName)}
+  say("");$("docDialog").close();
+ }catch{$("docErr").textContent="That didn't save. Check your connection and try again."}
+ $("dSave").disabled=false;
+});
+
+/* Passcode. It is stored under the same key as the parking lot, so one entry opens both. */
+function lock(msg){
+ clearTimeout(slowTimer);unsub();unsub=()=>{};code="";docs=[];loaded=false;store.del("pl-code");render();
+ if($("docDialog").open)$("docDialog").close();
+ $("panel-board").replaceChildren();$("gateErr").textContent=msg;$("gate").hidden=false;$("code").focus();
+}
+function open(c){
+ unsub();code=c;docs=[];loaded=false;$("gate").hidden=true;render();
+ const f=document.createElement("iframe");f.title="Recruitment Ideas Parking Lot";f.src=BOARD_URL+(isAdmin?"#admin":"");
+ $("panel-board").replaceChildren(f);
+ say("Loading documents…");clearTimeout(slowTimer);
+ slowTimer=setTimeout(()=>say("Can't reach the folders yet. They'll appear as soon as you're connected."),10000);
+ unsub=col().onSnapshot({includeMetadataChanges:true},s=>{
+  docs=s.docs.map(d=>({id:d.id,...d.data()}));
+  if(!s.metadata.fromCache&&!loaded){clearTimeout(slowTimer);loaded=true;say("")}
+  render();
+ },async err=>{
+  clearTimeout(slowTimer);
+  if(err.code!=="permission-denied"){say("The folders couldn't load. Refresh to try again.");return}
+  // A right passcode can still be refused here if the database rules don't list hubdocs yet.
+  try{await db.collection("boards/"+c+"/ideas").limit(1).get();say("The folders aren't switched on in the database yet. Ask Zach to publish the updated rules.")}
+  catch(e){if(e.code==="permission-denied")lock("That passcode didn't work. Try again.");else say("The folders couldn't load. Refresh to try again.")}
+ });
+}
+$("gateForm").addEventListener("submit",e=>{e.preventDefault();
+ const c=$("code").value.trim().toLowerCase().replace(/[^a-z0-9-]/g,"");if(!c)return;
+ store.set("pl-code",c);$("gateErr").textContent="";open(c)});
+// The embedded parking lot has its own passcode screen; follow it if the code changes there.
+addEventListener("storage",e=>{if(e.key!=="pl-code"||(e.newValue||"")===code)return;
+ if(e.newValue)open(e.newValue);else if(code)lock("That passcode didn't work. Try again.")});
+
+render();showTab(location.hash==="#folders"?"folders":"board");
+if(!window.firebase)say("The folders couldn't load. Refresh to try again.");
+else{
+ firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore();
+ const saved=store.get("pl-code");
+ if(saved)open(saved);else{$("gate").hidden=false;$("code").focus()}
+}
+}
+</script>
+</body>
+</html>
