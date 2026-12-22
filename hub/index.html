@@ -18,7 +18,7 @@
 [hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;display:flex;flex-direction:column}
-button,input{font:inherit;color:inherit}
+button,input,select{font:inherit;color:inherit}
 h1,h2,h3,p{margin:0}
 :focus-visible{outline:3px solid #ff5a36;outline-offset:2px}
 .wrap{width:100%;max-width:1240px;margin:0 auto;padding:0 20px}
@@ -61,14 +61,20 @@ li:last-child{padding-bottom:0}
 li a{color:var(--greenText);font-weight:600;font-size:18px;overflow-wrap:anywhere;display:inline-block;padding:2px 0}
 li p{overflow-wrap:anywhere}
 li small{display:block;color:var(--mute);font-size:14px}
-.acts{display:flex;gap:8px;flex:none}
+.acts{display:flex;gap:8px;flex:none;flex-wrap:wrap}
+#folderName:focus{outline:none}
+#crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;color:var(--mute)}#crumbs:empty{display:none}
+.link{border:0;background:none;padding:6px 0;color:var(--greenText);font-weight:600;cursor:pointer;text-decoration:underline;text-align:left;overflow-wrap:anywhere}
+.sub{display:flex;align-items:center;gap:14px}
+.sub .link{font-size:18px;padding:2px 0}
+.sub svg{flex:none;width:34px;height:28px;fill:light-dark(#8fc3a6,#3f7a5c)}
 .empty{color:var(--mute);margin-top:16px;border-top:1px solid var(--line);padding-top:20px}
 
 dialog{border:0;border-radius:14px;padding:22px;width:min(520px,92vw);background:var(--card);color:var(--ink)}
 dialog::backdrop{background:rgba(0,0,0,.5)}
 dialog h2,#gate h2{font-size:22px;font-weight:800}
 label{display:block;font-weight:600;font-size:15px;margin:14px 0 4px}
-input{width:100%;font-size:16px;padding:10px 12px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
+input,select{width:100%;font-size:16px;padding:10px 12px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
 .hint{font-size:14px;color:var(--mute);margin-top:4px}
 .remind{background:var(--green2);border-radius:10px;padding:10px 12px;margin-top:12px;font-size:15px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px}
@@ -110,7 +116,7 @@ input{width:100%;font-size:16px;padding:10px 12px;min-height:44px;border:1.5px s
  <div class="scroll"><div class="wrap">
   <div class="folders" id="folders" role="group" aria-label="Choose a folder"></div>
   <div class="open">
-   <div class="head"><h2 id="folderName"></h2><button class="btn" id="addBtn">Add a document</button></div>
+   <div class="head"><div><nav id="crumbs" aria-label="Folder path"></nav><h2 id="folderName" tabindex="-1"></h2></div><div class="acts"><button class="ghost" id="newSub">New subfolder</button><button class="btn" id="addBtn">Add a document</button></div></div>
    <p class="status" id="status" role="status"></p>
    <div id="docs"></div>
   </div>
@@ -131,9 +137,17 @@ input{width:100%;font-size:16px;padding:10px 12px;min-height:44px;border:1.5px s
  <label for="dUrl">Link to the document</label><input type="text" id="dUrl" inputmode="url" maxlength="2000" required aria-describedby="dUrlHint">
  <p class="hint" id="dUrlHint">In OneDrive, SharePoint or Google Drive, choose Share, copy the link, and paste it here.</p>
  <label for="dNote">Note (optional)</label><input type="text" id="dNote" maxlength="300">
+ <label for="dParent">Folder</label><select id="dParent"></select>
  <label for="dName">Your name</label><input type="text" id="dName" maxlength="40" required>
  <p class="err" id="docErr" role="alert"></p>
  <div class="row"><button class="btn" id="dSave">Save</button><button class="ghost" type="button" id="dCancel">Cancel</button></div>
+</form></dialog>
+
+<dialog id="subDialog" aria-labelledby="subHeading"><form id="subForm" autocomplete="off">
+ <h2 id="subHeading"></h2>
+ <label for="sTitle">Subfolder name</label><input type="text" id="sTitle" maxlength="80" required>
+ <p class="err" id="subErr" role="alert"></p>
+ <div class="row"><button class="btn" id="sSave">Save</button><button class="ghost" type="button" id="sCancel">Cancel</button></div>
 </form></dialog>
 
 <script>
@@ -158,7 +172,7 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store={get:k=>{try{return localStorage.getItem(k)||""}catch{return""}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}},del:k=>{try{localStorage.removeItem(k)}catch{}}};
 const isAdmin=location.hash==="#admin";
-let db=null,code="",docs=[],loaded=false,editing=null,confirming=null,unsub=()=>{},slowTimer;
+let db=null,code="",docs=[],loaded=false,editing=null,confirming=null,sub=null,editingSub=null,unsub=()=>{},slowTimer;
 let folder=FOLDERS.find(f=>f.id===store.get("hub-folder"))||FOLDERS[0];
 const col=()=>db.collection("boards/"+code+"/hubdocs");
 const say=t=>{$("status").textContent=t};
@@ -181,33 +195,80 @@ function safeUrl(raw){
  try{const u=new URL(s);return /^https?:$/.test(u.protocol)&&u.hostname.includes(".")?u.href:null}catch{return null}
 }
 const when=ms=>ms?new Date(ms).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}):"";
+// Subfolders sit in the same collection as documents, marked kind:"folder". "parent" is the subfolder an item is in, or "" for the top.
+const isFolder=d=>d.kind==="folder";
+const byId=id=>docs.find(d=>d.id===id);
+const subById=id=>{const d=id?byId(id):null;return d&&isFolder(d)&&d.folder===folder.id?d:null};
+const parentOf=d=>subById(d.parent)?.id||"";
+const inside=id=>docs.filter(d=>d.folder===folder.id&&parentOf(d)===id);
+function pathTo(id){const path=[],seen=new Set();for(let d=subById(id);d&&!seen.has(d.id);d=subById(d.parent)){seen.add(d.id);path.unshift(d)}return path}
+const plural=(n,w)=>n+" "+w+(n===1?"":"s");
+const byTitle=(a,b)=>String(a.title).localeCompare(String(b.title),undefined,{numeric:true});
+function acts(d,edit){return `<div class="acts">${confirming===d.id
+ ?`<button class="ghost danger" data-a="yes">Remove it</button><button class="ghost" data-a="no">Keep it</button>`
+ :`<button class="ghost" data-a="edit" aria-label="${edit} ${esc(d.title)}">${edit}</button><button class="ghost" data-a="ask" aria-label="Remove ${esc(d.title)}">Remove</button>`}</div>`}
+function subRow(d){
+ const items=inside(d.id),subs=items.filter(isFolder).length,n=items.length-subs;
+ return `<li data-id="${esc(d.id)}"><div class="sub"><svg viewBox="0 0 34 28" aria-hidden="true"><path d="M0 4a3 3 0 0 1 3-3h10l4 4h14a3 3 0 0 1 3 3v17a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3z"/></svg><div><button class="link" data-a="open">${esc(d.title)}</button><small>${plural(n,"document")}${subs?", "+plural(subs,"subfolder"):""}</small></div></div>${acts(d,"Rename")}</li>`}
+function docRow(d){
+ const url=safeUrl(String(d.url||""));
+ return `<li data-id="${esc(d.id)}"><div>${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(d.title)}</a>`:`<b>${esc(d.title)}</b>`}${d.note?`<p>${esc(d.note)}</p>`:""}<small>Added by ${esc(d.byName||"Someone")}${d.at?", "+when(d.at):""}</small></div>${acts(d,"Edit")}</li>`}
 function render(){
- $("folders").innerHTML=FOLDERS.map(f=>{const n=docs.filter(d=>d.folder===f.id).length;
-  return `<button class="folder" data-f="${f.id}" aria-pressed="${f===folder}"><b>${esc(f.name)}</b><span>${loaded?n+(n===1?" document":" documents"):"&nbsp;"}</span></button>`}).join("");
- $("folderName").textContent=folder.name;
- $("addBtn").disabled=!loaded;
- const mine=docs.filter(d=>d.folder===folder.id).sort((a,b)=>(b.at||0)-(a.at||0));
- $("docs").innerHTML=!loaded?"":mine.length?"<ul>"+mine.map(d=>{const url=safeUrl(String(d.url||""));return `<li data-id="${esc(d.id)}"><div>${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(d.title)}</a>`:`<b>${esc(d.title)}</b>`}${d.note?`<p>${esc(d.note)}</p>`:""}<small>Added by ${esc(d.byName||"Someone")}${d.at?", "+when(d.at):""}</small></div><div class="acts">${confirming===d.id
-  ?`<button class="ghost danger" data-a="yes">Remove it</button><button class="ghost" data-a="no">Keep it</button>`
-  :`<button class="ghost" data-a="edit" aria-label="Edit ${esc(d.title)}">Edit</button><button class="ghost" data-a="ask" aria-label="Remove ${esc(d.title)}">Remove</button>`}</div></li>`}).join("")+"</ul>"
-  :`<p class="empty">Nothing in ${esc(folder.name)}'s folder yet. Choose “Add a document” to link the first one.</p>`;
+ if(loaded&&sub&&!subById(sub))sub=null;
+ $("folders").innerHTML=FOLDERS.map(f=>{const n=docs.filter(d=>d.folder===f.id&&!isFolder(d)).length;
+  return `<button class="folder" data-f="${f.id}" aria-pressed="${f===folder}"><b>${esc(f.name)}</b><span>${loaded?plural(n,"document"):"&nbsp;"}</span></button>`}).join("");
+ const path=pathTo(sub),here=path[path.length-1];
+ $("folderName").textContent=here?here.title:folder.name;
+ $("crumbs").innerHTML=here?[{id:"",title:folder.name},...path.slice(0,-1)].map(d=>`<button class="link" data-go="${esc(d.id)}">${esc(d.title)}</button><span aria-hidden="true">/</span>`).join(""):"";
+ $("addBtn").disabled=$("newSub").disabled=!loaded;
+ const items=inside(sub||""),subs=items.filter(isFolder).sort(byTitle),files=items.filter(d=>!isFolder(d)).sort((a,b)=>(b.at||0)-(a.at||0));
+ $("docs").innerHTML=!loaded?"":items.length?"<ul>"+subs.map(subRow).join("")+files.map(docRow).join("")+"</ul>"
+  :`<p class="empty">${here?"This subfolder is empty.":`Nothing in ${esc(folder.name)}'s folder yet.`} Choose “Add a document” to link the first one.</p>`;
 }
+function goTo(id){sub=id||null;confirming=null;say("");render();$("folderName").focus()}
 $("folders").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;
- folder=FOLDERS.find(f=>f.id===b.dataset.f);confirming=null;store.set("hub-folder",folder.id);render();
+ folder=FOLDERS.find(f=>f.id===b.dataset.f);sub=null;confirming=null;if(loaded)say("");store.set("hub-folder",folder.id);render();
  $("folders").querySelector(`[data-f="${folder.id}"]`).focus()});
+$("crumbs").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)goTo(b.dataset.go)});
 $("docs").addEventListener("click",async e=>{const b=e.target.closest("[data-a]");if(!b)return;
- const id=b.closest("li").dataset.id,a=b.dataset.a;
- if(a==="edit")return openDialog(docs.find(d=>d.id===id));
- if(a==="yes"){try{await col().doc(id).delete();say("Removed from the folder. The original file wasn't touched.")}catch{say("That didn't get removed. Check your connection and try again.")}}
+ const id=b.closest("li").dataset.id,d=byId(id),a=b.dataset.a;if(!d)return;
+ if(a==="open")return goTo(id);
+ if(a==="edit")return isFolder(d)?openSub(d):openDialog(d);
+ // Only empty subfolders can go, so nothing inside is ever lost by accident.
+ if((a==="ask"||a==="yes")&&isFolder(d)&&inside(id).length){confirming=null;render();say(`“${d.title}” still has things in it. Move or remove them first.`);return}
+ if(a==="yes"){try{await col().doc(id).delete();say(isFolder(d)?"Subfolder removed.":"Removed from the folder. The original file wasn't touched.")}catch{say("That didn't get removed. Check your connection and try again.")}}
  confirming=a==="ask"?id:null;render();
  $("docs").querySelector(`[data-id="${CSS.escape(id)}"] [data-a="${a==="ask"?"yes":"ask"}"]`)?.focus();
 });
 
+/* Subfolders */
+function openSub(d){
+ editingSub=d||null;$("subHeading").textContent=d?"Rename subfolder":`New subfolder in ${sub?subById(sub).title:folder.name}`;
+ $("sTitle").value=d?.title||"";$("subErr").textContent="";$("subDialog").showModal();$("sTitle").focus();
+}
+$("newSub").addEventListener("click",()=>openSub());
+$("sCancel").addEventListener("click",()=>$("subDialog").close());
+$("subForm").addEventListener("submit",async e=>{e.preventDefault();
+ const title=$("sTitle").value.trim();if(!title){$("subErr").textContent="Give the subfolder a name.";return}
+ const parent=editingSub?parentOf(editingSub):sub||"";
+ if(inside(parent).some(d=>isFolder(d)&&d.id!==editingSub?.id&&d.title.toLowerCase()===title.toLowerCase())){$("subErr").textContent="There's already a subfolder with that name here.";return}
+ $("sSave").disabled=true;$("subErr").textContent="";
+ try{
+  if(editingSub)await col().doc(editingSub.id).update({title});
+  else await col().add({kind:"folder",folder:folder.id,parent,title,at:Date.now()});
+  say("");$("subDialog").close();
+ }catch{$("subErr").textContent="That didn't save. Check your connection and try again."}
+ $("sSave").disabled=false;
+});
+
 /* Add and edit */
 function openDialog(d){
- editing=d||null;$("docHeading").textContent=d?"Edit document":`Add to ${folder.name}'s folder`;
+ editing=d||null;$("docHeading").textContent=d?"Edit document":`Add to ${sub?subById(sub).title:folder.name+"'s folder"}`;
  $("dTitle").value=d?.title||"";$("dUrl").value=d?.url||"";$("dNote").value=d?.note||"";
  $("dName").value=d?.byName||store.get("pl-name");$("docErr").textContent="";
+ const all=docs.filter(x=>isFolder(x)&&x.folder===folder.id).map(x=>({id:x.id,title:[folder.name,...pathTo(x.id).map(y=>y.title)].join(" / ")})).sort(byTitle);
+ $("dParent").innerHTML=[{id:"",title:folder.name},...all].map(x=>`<option value="${esc(x.id)}">${esc(x.title)}</option>`).join("");
+ $("dParent").value=d?parentOf(d):sub||"";
  $("docDialog").showModal();$("dTitle").focus();
 }
 $("addBtn").addEventListener("click",()=>openDialog());
@@ -216,7 +277,7 @@ $("docForm").addEventListener("submit",async e=>{e.preventDefault();
  const title=$("dTitle").value.trim(),byName=$("dName").value.trim(),url=safeUrl($("dUrl").value);
  if(!title||!byName){$("docErr").textContent="Fill in the document name and your name.";return}
  if(!url){$("docErr").textContent="That doesn't look like a web link. Copy the share link and paste it again.";$("dUrl").focus();return}
- const data={title,url,note:$("dNote").value.trim(),byName};
+ const data={title,url,note:$("dNote").value.trim(),byName,parent:$("dParent").value};
  $("dSave").disabled=true;$("docErr").textContent="";
  try{
   if(editing)await col().doc(editing.id).update(data);
@@ -229,7 +290,7 @@ $("docForm").addEventListener("submit",async e=>{e.preventDefault();
 /* Passcode. It is stored under the same key as the parking lot, so one entry opens both. */
 function lock(msg){
  clearTimeout(slowTimer);unsub();unsub=()=>{};code="";docs=[];loaded=false;store.del("pl-code");render();
- if($("docDialog").open)$("docDialog").close();
+ for(const x of ["docDialog","subDialog"])if($(x).open)$(x).close();
  $("panel-board").replaceChildren();$("gateErr").textContent=msg;$("gate").hidden=false;$("code").focus();
 }
 function open(c){
